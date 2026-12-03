@@ -1,4 +1,6 @@
 using Anthropic;
+using Anthropic.Core;
+using Anthropic.Credentials;
 using Anthropic.Helpers;
 using Anthropic.Models.Messages;
 using Microsoft.Extensions.AI;
@@ -17,19 +19,45 @@ public static class AnthropicModel
     public const string ServiceKey = "anthropic";
 
     /// <summary>
-    /// The SDK client. The key comes from configuration (<c>ANTHROPIC_API_KEY</c> in the container's environment)
-    /// and is never logged. One retry, inside the request's own timeout. Tests pass an <paramref name="http"/>
-    /// client that answers locally.
+    /// The SDK client, signed in one of two ways, never logged:
+    /// <list type="bullet">
+    /// <item>Workload Identity Federation, when <c>ANTHROPIC_FEDERATION_RULE_ID</c> is set: no key exists anywhere.
+    /// The workload proves who it is with a short-lived identity token (from the VM's Google metadata server,
+    /// or from GitHub Actions in the eval job) and the SDK swaps it for an Anthropic access token that lasts
+    /// minutes. See <see cref="IdentityTokens"/>.</item>
+    /// <item>An API key, <c>ANTHROPIC_API_KEY</c>, for running locally.</item>
+    /// </list>
+    /// One retry, inside the request's own timeout. Tests pass an <paramref name="http"/> client that answers
+    /// locally, which also carries the token exchange.
     /// </summary>
     public static IAnthropicClient CreateClient(IConfiguration configuration, AskOptions options, HttpClient? http = null)
     {
-        var key = configuration["ANTHROPIC_API_KEY"];
         var timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-        IAnthropicClient client = string.IsNullOrEmpty(key)
-            ? new AnthropicClient { MaxRetries = 1, Timeout = timeout }
-            : new AnthropicClient { ApiKey = key, MaxRetries = 1, Timeout = timeout };
-        return http is null ? client : client.WithOptions(o => o with { HttpClient = http });
+        var key = configuration["ANTHROPIC_API_KEY"];
+        var rule = configuration["ANTHROPIC_FEDERATION_RULE_ID"];
+
+        var client = new ClientOptions { MaxRetries = 1, Timeout = timeout };
+        if (http is not null) client.HttpClient = http;
+        if (!string.IsNullOrEmpty(key))
+        {
+            client.ApiKey = key;
+        }
+        else if (!string.IsNullOrEmpty(rule))
+        {
+            client.Credentials = new WorkloadIdentityCredentials(new WorkloadIdentityOptions
+            {
+                FederationRuleId = rule,
+                OrganizationId = configuration["ANTHROPIC_ORGANIZATION_ID"],
+                ServiceAccountId = NullIfEmpty(configuration["ANTHROPIC_SERVICE_ACCOUNT_ID"]),
+                WorkspaceId = NullIfEmpty(configuration["ANTHROPIC_WORKSPACE_ID"]),
+                IdentityTokenProvider = IdentityTokens.For(configuration, http),
+                HttpClient = http,
+            });
+        }
+        return new AnthropicClient(client);
     }
+
+    private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
 
     public static IChatClient CreateChatClient(IAnthropicClient client, AskOptions options) =>
         client.AsIChatClient(options.Model, options.MaxOutputTokens);
