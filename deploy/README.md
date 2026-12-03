@@ -64,25 +64,22 @@ site's deploy. It logs in to GHCR with the job's own short-lived token, kept in
    **a. Anthropic workspace.** In the Claude Console, create a workspace for this, load $10 of prepaid
    credit and turn auto-reload off. The credit stays the hard ceiling on spend whatever goes wrong.
 
-   **b. A Google service account for the VM.** It needs no IAM roles: its only job is to be a name
-   Google will vouch for. Attaching it means stopping the VM for about a minute, so every app on it
-   blinks. First check what is attached now, in case something on the VM relies on it:
+   **b. The VM's Google identity.** The VM runs as one service account for all its apps,
+   `portfolio-vm`, which also holds the log and metric writer roles and Wheelhouse's access to its
+   backups bucket. Ask needs no role of its own: Google signs a token for the account on request,
+   and Anthropic needs only its unique ID. Changing a VM's account means stopping it for about a
+   minute, so add any role a new app needs to `portfolio-vm` rather than swapping accounts.
 
    ```sh
    gcloud compute instances describe <vm> --zone <zone> --format='value(serviceAccounts)'
-   gcloud iam service-accounts create portfolio-ask --display-name "Ask my portfolio (no roles)"
-   gcloud compute instances stop <vm> --zone <zone>
-   gcloud compute instances set-service-account <vm> --zone <zone> \
-     --service-account portfolio-ask@<project>.iam.gserviceaccount.com --scopes cloud-platform
-   gcloud compute instances start <vm> --zone <zone>
-   gcloud iam service-accounts describe portfolio-ask@<project>.iam.gserviceaccount.com \
+   gcloud iam service-accounts describe portfolio-vm@<project>.iam.gserviceaccount.com \
      --format='value(uniqueId)'      # the sub claim for the rule below
    ```
 
    **c. Federation for the VM.** Console → Settings → Workload identity → **Connect workload** →
    **Google Cloud**. Issuer `https://accounts.google.com` (discovery). Rule: audience
    `https://api.anthropic.com`, claims `sub` = the unique ID above and `email` =
-   `portfolio-ask@<project>.iam.gserviceaccount.com`, the workspace from step a, scope
+   `portfolio-vm@<project>.iam.gserviceaccount.com`, the workspace from step a, scope
    `workspace:developer`, token lifetime 600 seconds.
 
    **d. Federation for the eval.** **Connect workload** → **GitHub Actions**. Issuer
@@ -104,7 +101,7 @@ site's deploy. It logs in to GHCR with the job's own short-lived token, kept in
      http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/email
    ```
 
-   The last line should print `portfolio-ask@<project>.iam.gserviceaccount.com`. To launch, set
+   The last line should print `portfolio-vm@<project>.iam.gserviceaccount.com`. To launch, set
    `ASK_ENABLED=true`, run `docker compose up -d` again and ask one question on the site. If it says
    Ask is unavailable, `docker compose logs --tail 20 ask` shows the error, and the Console's Workload
    identity → History tab says which check failed.
