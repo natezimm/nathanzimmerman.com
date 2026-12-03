@@ -55,4 +55,4 @@ There is no Anthropic API key. The API signs in with Workload Identity Federatio
 
 - A restart forgets the day's token count; the prepaid credit is the cap that survives it.
 - Two calls at once can overshoot the daily budget by one answer each.
-- `public/_headers` is in Netlify's format, which nginx ignores. The launch checks the live headers with `curl -I` and moves any missing ones into the nginx config.
+- `public/_headers` is in Netlify's format, which nginx ignores, and the launch check found the live site sent no security headers. `deploy/nginx-security-headers.conf` now carries the CSP, HSTS and the rest into the nginx server block; `deploy/README.md` step 2 has the check.

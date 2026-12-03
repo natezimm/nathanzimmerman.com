@@ -8,11 +8,12 @@ Ask my portfolio API is one extra container on the same VM, following Know Ball'
 `https://nathanzimmerman.com/api/ask` to the container on `127.0.0.1:8095`, so the API is same-origin
 and needs no CORS.
 
-| File                    | On the VM                                   | What it is                                                                                                     |
-| ----------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `deploy/compose.yaml`   | `~/portfolio-ask/compose.yaml`              | The container, with a 256 MB memory cap, read-only filesystem and no privileges. CI copies it on every deploy. |
-| (none)                  | `~/portfolio-ask/.env`                      | The key and the kill switch. Created by the first deploy, edited by hand, never committed.                     |
-| `deploy/nginx-ask.conf` | inside the nathanzimmerman.com server block | The `location` that forwards `/api/ask`. Installed once by hand.                                               |
+| File                                 | On the VM                                   | What it is                                                                                                     |
+| ------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `deploy/compose.yaml`                | `~/portfolio-ask/compose.yaml`              | The container, with a 256 MB memory cap, read-only filesystem and no privileges. CI copies it on every deploy. |
+| (none)                               | `~/portfolio-ask/.env`                      | The federation IDs and the kill switch. Created by the first deploy, edited by hand, never committed.          |
+| `deploy/nginx-ask.conf`              | inside the nathanzimmerman.com server block | The `location` that forwards `/api/ask`. Installed once by hand.                                               |
+| `deploy/nginx-security-headers.conf` | inside the nathanzimmerman.com server block | The site's security headers (CSP, HSTS and the rest). nginx ignores `public/_headers`. Installed once by hand. |
 
 ## What runs when
 
@@ -42,6 +43,17 @@ site's deploy. It logs in to GHCR with the job's own short-lived token, kept in
    ```
 
    Until this is done the deploy passes with a warning that the public endpoint does not answer.
+
+   In the same server block, paste `deploy/nginx-security-headers.conf` at the top level (outside any
+   `location`). If a `location` there has an `add_header` of its own, paste the lines into it too,
+   because nginx drops the server's headers for that location. Reload, then check:
+
+   ```sh
+   sudo nginx -t && sudo systemctl reload nginx
+   curl -sI https://nathanzimmerman.com/ | grep -iE '^(content-security|strict-transport|x-frame|x-content|referrer|permissions)'
+   ```
+
+   Six headers should come back. Before this the site sent none of them.
 
 3. **Sign in without a key, when launching.** There is no Anthropic API key anywhere. The VM's
    Google service account proves who the API is, and the eval job's GitHub token proves who it is;
