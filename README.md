@@ -127,13 +127,16 @@ Tooling:
 
 The site implements multiple layers of security:
 
-### HTTP Security Headers (`public/_headers`)
+### HTTP Security Headers (`deploy/nginx-security-headers.conf`)
+
+The VM's nginx sends these. `public/_headers` holds the same policy in Netlify's format, which nginx ignores.
 
 - **Content-Security-Policy (CSP)** – Restricts resource loading to trusted origins, preventing XSS and data injection attacks
 - **X-Content-Type-Options: nosniff** – Prevents MIME type sniffing
 - **X-Frame-Options: DENY** – Blocks clickjacking by preventing iframe embedding
 - **Referrer-Policy: strict-origin-when-cross-origin** – Controls referrer information leakage
 - **Permissions-Policy** – Disables access to camera, microphone, geolocation, and FLoC tracking
+- **Strict-Transport-Security** – Tells browsers to use HTTPS for a year
 
 ### Contact Form Protection
 
