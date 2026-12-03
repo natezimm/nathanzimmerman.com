@@ -6,7 +6,10 @@
 # .github/workflows/ask.yml copies this file there and runs:  docker compose pull && docker compose up -d
 #
 # Settings, from .env (mode 600, never committed):
-#   ANTHROPIC_API_KEY  the key of the dedicated Anthropic workspace; leave empty until launch
+#   ANTHROPIC_FEDERATION_RULE_ID, ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_SERVICE_ACCOUNT_ID,
+#   ANTHROPIC_WORKSPACE_ID   the Workload Identity Federation IDs from the Claude Console. There is no
+#                            API key: the API proves who it is with the VM's Google service account token
+#                            from the metadata server, and gets an Anthropic token that lasts minutes.
 #   ASK_ENABLED        the kill switch: false (the default) pauses every model call
 #   ASK_TAG            the image tag to run (default latest; CI sets the commit it deploys)
 name: portfolio-ask
@@ -23,7 +26,10 @@ services:
     image: ghcr.io/natezimm/nathanzimmerman-ask:${ASK_TAG:-latest}
     logging: *logging
     environment:
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_FEDERATION_RULE_ID: ${ANTHROPIC_FEDERATION_RULE_ID:-}
+      ANTHROPIC_ORGANIZATION_ID: ${ANTHROPIC_ORGANIZATION_ID:-}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${ANTHROPIC_SERVICE_ACCOUNT_ID:-}
+      ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
       Ask__Enabled: ${ASK_ENABLED:-false}
       # nginx reaches the container from this network's gateway, so only its X-Forwarded-For counts.
       ForwardedHeaders__KnownNetworks__0: 172.31.252.0/24

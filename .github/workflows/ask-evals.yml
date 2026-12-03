@@ -3,8 +3,11 @@ name: Ask my portfolio evals
 # The paid eval: every question in api/evals/evals.json through the real pipeline and Claude Haiku 5.5,
 # scored for citation hit rate, precision, refusal accuracy and false refusals, with the table in the job
 # summary. About 30 calls, a fraction of a cent. Runs only from the Run workflow button, never on a pull
-# request. The key is the ANTHROPIC_EVAL_KEY secret of the protected `evals` environment: a key of its own in
-# the same capped Anthropic workspace as the VM's, so either can be revoked alone.
+# request. There is no key: the job signs in with Workload Identity Federation. GitHub gives the job a signed
+# token that says "this repository, environment evals", and Anthropic's federation rule trades it for an
+# access token that lasts ten minutes. The rule matches only the protected `evals` environment, whose required
+# reviewer has to approve each run. The IDs below are variables of that environment, not secrets: they name the
+# rule, but only a token GitHub signed for this repository can use it.
 #
 # The inputs try a setting without a code change; ship a winner by changing AskOptions or the VM's .env.
 
@@ -40,18 +43,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: evals
+    # The job may ask GitHub for its own OIDC token; nothing else gets it.
+    permissions:
+      contents: read
+      id-token: write
     env:
       DOTNET_NOLOGO: '1'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 
     steps:
-      - name: Check for the key
+      - name: Check the federation settings
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_EVAL_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
         run: |
-          # Without the key the eval test skips and the job would pass having checked nothing.
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error::Add the ANTHROPIC_EVAL_KEY secret to the evals environment to run the eval."
+          # Without them the eval test skips and the job would pass having checked nothing.
+          if [ -z "$ANTHROPIC_FEDERATION_RULE_ID" ] || [ -z "$ANTHROPIC_ORGANIZATION_ID" ]; then
+            echo "::error::Add ANTHROPIC_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID as variables of the evals environment (deploy/README.md)."
             exit 1
           fi
 
@@ -94,7 +102,10 @@ jobs:
 
       - name: Run the eval
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_EVAL_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           Ask__MinScore: ${{ inputs.min_score }}
           Ask__Thinking: ${{ inputs.thinking }}
           Ask__MaxOutputTokens: ${{ inputs.max_output_tokens }}

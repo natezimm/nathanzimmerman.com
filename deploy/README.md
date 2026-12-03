@@ -43,24 +43,70 @@ site's deploy. It logs in to GHCR with the job's own short-lived token, kept in
 
    Until this is done the deploy passes with a warning that the public endpoint does not answer.
 
-3. **Add the key, when launching.** Create a dedicated Anthropic workspace, load $10 of prepaid
-   credit with auto-reload off, and make a key in that workspace only. Then on the VM:
+3. **Sign in without a key, when launching.** There is no Anthropic API key anywhere. The VM's
+   Google service account proves who the API is, and the eval job's GitHub token proves who it is;
+   Anthropic trades each for an access token that lasts ten minutes ([Workload Identity
+   Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)).
+   A leaked `.env` holds only IDs, which nobody can use without a token Google or GitHub signed.
+
+   **a. Anthropic workspace.** In the Claude Console, create a workspace for this, load $10 of prepaid
+   credit and turn auto-reload off. The credit stays the hard ceiling on spend whatever goes wrong.
+
+   **b. A Google service account for the VM.** It needs no IAM roles: its only job is to be a name
+   Google will vouch for. Attaching it means stopping the VM for about a minute, so every app on it
+   blinks. First check what is attached now, in case something on the VM relies on it:
+
+   ```sh
+   gcloud compute instances describe <vm> --zone <zone> --format='value(serviceAccounts)'
+   gcloud iam service-accounts create portfolio-ask --display-name "Ask my portfolio (no roles)"
+   gcloud compute instances stop <vm> --zone <zone>
+   gcloud compute instances set-service-account <vm> --zone <zone> \
+     --service-account portfolio-ask@<project>.iam.gserviceaccount.com --scopes cloud-platform
+   gcloud compute instances start <vm> --zone <zone>
+   gcloud iam service-accounts describe portfolio-ask@<project>.iam.gserviceaccount.com \
+     --format='value(uniqueId)'      # the sub claim for the rule below
+   ```
+
+   **c. Federation for the VM.** Console → Settings → Workload identity → **Connect workload** →
+   **Google Cloud**. Issuer `https://accounts.google.com` (discovery). Rule: audience
+   `https://api.anthropic.com`, claims `sub` = the unique ID above and `email` =
+   `portfolio-ask@<project>.iam.gserviceaccount.com`, the workspace from step a, scope
+   `workspace:developer`, token lifetime 600 seconds.
+
+   **d. Federation for the eval.** **Connect workload** → **GitHub Actions**. Issuer
+   `https://token.actions.githubusercontent.com` (discovery). Rule: subject prefix
+   `repo:natezimm/nathanzimmerman.com:environment:evals`, audience `https://api.anthropic.com`, claim
+   `repository_owner` = `natezimm`, the same workspace, scope `workspace:developer`, 600 seconds. Then
+   in GitHub → Settings → Environments → `evals`: add yourself as a required reviewer, and add the
+   variables (not secrets) `ANTHROPIC_FEDERATION_RULE_ID` (this rule's `fdrl_…`),
+   `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and `ANTHROPIC_WORKSPACE_ID`.
+
+   **e. The VM's settings.** Fill in the IDs from step c, then check the sign-in before switching on:
 
    ```sh
    cd ~/portfolio-ask
    chmod 600 .env
-   nano .env            # set ANTHROPIC_API_KEY=... and, to launch, ASK_ENABLED=true
+   nano .env            # the four ANTHROPIC_* IDs from step c; keep ASK_ENABLED=false for now
    docker compose up -d
+   curl -s -H 'Metadata-Flavor: Google' \
+     http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/email
    ```
 
-   The key never goes in GitHub, the image or a `VITE_` variable.
+   The last line should print `portfolio-ask@<project>.iam.gserviceaccount.com`. To launch, set
+   `ASK_ENABLED=true`, run `docker compose up -d` again and ask one question on the site. If it says
+   Ask is unavailable, `docker compose logs --tail 20 ask` shows the error, and the Console's Workload
+   identity → History tab says which check failed.
+
+   Any container on this VM can ask the metadata server for the same identity, so the rule trusts
+   the VM as a whole; the prepaid credit and the API's own budget bound what that could cost.
 
 ## Pausing it
 
 Set `ASK_ENABLED=false` in `~/portfolio-ask/.env` and run `docker compose up -d` (a few seconds).
 Every model call is refused, `/api/ask/meta` reports `enabled: false`, and the section shows that
 Ask is paused. `docker compose stop` has the same visible effect. To cut spending off entirely,
-revoke the key in the Anthropic Console.
+disable the federation rule in the Claude Console: no new token is issued, and the last one runs out
+within ten minutes.
 
 ## Checking on it
 

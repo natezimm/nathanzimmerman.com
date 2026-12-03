@@ -234,7 +234,7 @@ jobs:
           scp -i ~/.ssh/deploy deploy/compose.yaml "$GCP_USER@$GCP_HOST:portfolio-ask/compose.yaml"
           # A first deploy creates .env with the feature paused and no key; deploy/README.md says how
           # to add the key. An existing .env is never overwritten, only its ASK_TAG line.
-          $SSH "$GCP_USER@$GCP_HOST" 'cd portfolio-ask && if [ ! -f .env ]; then (umask 077 && printf "ANTHROPIC_API_KEY=\nASK_ENABLED=false\n" > .env); fi'
+          $SSH "$GCP_USER@$GCP_HOST" 'cd portfolio-ask && if [ ! -f .env ]; then (umask 077 && printf "ANTHROPIC_FEDERATION_RULE_ID=\nANTHROPIC_ORGANIZATION_ID=\nANTHROPIC_SERVICE_ACCOUNT_ID=\nANTHROPIC_WORKSPACE_ID=\nASK_ENABLED=false\n" > .env); fi'
           # The job's token can read the image and expires when this job ends. It goes to this app's own
           # Docker config, so another app deploying at the same time cannot overwrite or sign out of it.
           DOCKER_CONFIG_SETUP='export DOCKER_CONFIG=$HOME/.docker-portfolio-ask; mkdir -p "$DOCKER_CONFIG"; [ -L "$DOCKER_CONFIG/cli-plugins" ] || [ ! -d "$HOME/.docker/cli-plugins" ] || ln -s "$HOME/.docker/cli-plugins" "$DOCKER_CONFIG/cli-plugins"'
