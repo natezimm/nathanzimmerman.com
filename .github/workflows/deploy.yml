@@ -46,6 +46,8 @@ jobs:
           name: dist
           path: dist
           if-no-files-found: error
+          # Only the deploy job below reads it, minutes later; keeping it longer just fills Actions storage.
+          retention-days: 1
 
   deploy:
     # Only what signing the build's provenance needs: GitHub's OIDC identity and the attestation store.
