@@ -137,6 +137,8 @@ jobs:
           name: ask-index
           path: api/index.json
           if-no-files-found: error
+          # Only the image job reads it, in the same run.
+          retention-days: 1
 
   image:
     needs: index
