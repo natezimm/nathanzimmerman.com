@@ -92,10 +92,26 @@ const pageFor = (head, altText, type = 'article') => {
 };
 
 // The Content Security Policy allows index.html's one inline script (the theme script) by its hash. If
-// the script changed, the live policy would block it, so fail here and say what to paste.
-const inlineScripts = [...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
-  ([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
-);
+// the script changed, the live policy would block it, so fail here and say what to paste. Every <script>
+// element counts, in any case and with any attributes, except external ones (src) and JSON-LD data,
+// which the policy doesn't govern.
+const inlineScripts = [
+  ...shell.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi),
+]
+  .filter(
+    ([, attrs]) =>
+      !/\bsrc\s*=/i.test(attrs) &&
+      !/\btype\s*=\s*["']?application\/ld\+json/i.test(attrs)
+  )
+  .map(
+    ([, , code]) =>
+      `'sha256-${createHash('sha256').update(code).digest('base64')}'`
+  );
+if (inlineScripts.length !== 1) {
+  throw new Error(
+    `Expected one inline script (the theme script) in dist/index.html, found ${inlineScripts.length}`
+  );
+}
 for (const file of ['deploy/nginx-security-headers.conf', 'public/_headers']) {
   const policy = await readFile(
     path.resolve(import.meta.dirname, '..', file),
