@@ -100,14 +100,20 @@ public sealed class LimitTests
         var time = new ManualTime(new DateTimeOffset(2026, 11, 11, 4, 59, 0, TimeSpan.Zero));
         var budget = new TokenBudget(time, Options(new AskOptions { DailyTokenBudget = 1_000 }), NullLogger<TokenBudget>.Instance);
 
-        budget.Record(3_000);
-        budget.Settle(3_000, 500);
+        budget.Settle(budget.Reserve(3_000), 500);
         Assert.Equal(500, budget.Used);
 
-        budget.Record(3_000);
+        // Two calls in flight across midnight: each reservation stays with the day it was counted on.
+        var first = budget.Reserve(3_000);
+        var second = budget.Reserve(3_000);
         time.Now = time.Now.AddMinutes(2);
-        budget.Settle(3_000, 400);
-        Assert.Equal(400, budget.Used);
+        budget.Settle(first, 400);
+        budget.Settle(second, 500);
+        Assert.Equal(900, budget.Used);
+
+        // A reservation made today is still refunded today.
+        budget.Settle(budget.Reserve(3_000), 100);
+        Assert.Equal(1_000, budget.Used);
     }
 
     [Theory]

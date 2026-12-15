@@ -53,8 +53,8 @@ public sealed class TokenBudgetChatClient(IChatClient inner, TokenBudget budget,
         }
 
         var sent = messages as IReadOnlyCollection<ChatMessage> ?? messages.ToList();
-        var reserved = Estimate(sent, chatOptions);
-        budget.Record(reserved);
+        var reservation = budget.Reserve(Estimate(sent, chatOptions));
+        var reserved = reservation.Tokens;
 
         ChatResponse response;
         try
@@ -74,7 +74,7 @@ public sealed class TokenBudgetChatClient(IChatClient inner, TokenBudget budget,
             logger.LogWarning("A response had no usage; counting {Tokens} tokens", Math.Max(reserved, UnreportedUsage));
         }
 
-        budget.Settle(reserved, tokens ?? Math.Max(reserved, UnreportedUsage));
+        budget.Settle(reservation, tokens ?? Math.Max(reserved, UnreportedUsage));
         return response;
     }
 

@@ -102,8 +102,9 @@ jobs:
         run: |
           rsync -avz --delete --exclude '/assets/' dist/ gcp:/var/www/nathanzimmerman.com/
           rsync -avz dist/assets/ gcp:/var/www/nathanzimmerman.com/assets/
-          # Deletes only files this build doesn't use that are over a week old.
-          ls dist/assets | ssh gcp 'cd /var/www/nathanzimmerman.com/assets && cat > /tmp/nz-current-assets && find . -maxdepth 1 -type f -mtime +7 -printf "%f\n" | grep -vxF -f /tmp/nz-current-assets | xargs -r rm -f --; rm -f /tmp/nz-current-assets'
+          # rsync keeps build-time mtimes, so first stamp this build's files with now: a file's mtime is then
+          # the last deploy that used it, and only files retired more than a week ago are deleted.
+          ls dist/assets | ssh gcp 'cd /var/www/nathanzimmerman.com/assets && cat > /tmp/nz-current-assets && xargs -r touch -c -- < /tmp/nz-current-assets && find . -maxdepth 1 -type f -mtime +7 -printf "%f\n" | grep -vxF -f /tmp/nz-current-assets | xargs -r rm -f --; rm -f /tmp/nz-current-assets'
 
       - name: Health check
         run: |

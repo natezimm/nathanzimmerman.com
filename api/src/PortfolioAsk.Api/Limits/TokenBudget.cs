@@ -58,17 +58,29 @@ public sealed class TokenBudget
         }
     }
 
-    /// <summary>
-    /// Replaces a reservation made with <see cref="Record"/> by what the call really used. If the day rolled
-    /// over in between, the reservation went with yesterday's count, so only the real usage is added.
-    /// </summary>
-    public void Settle(long reserved, long actual)
+    /// <summary>Counts an estimate now, before a call, and remembers which day it went to.</summary>
+    public TokenReservation Reserve(long tokens)
     {
         lock (gate)
         {
-            var sameDay = Today() == day;
             Roll();
-            used = Math.Max(0, used + Math.Max(0, actual) - (sameDay ? Math.Max(0, reserved) : 0));
+            var reserved = Math.Max(0, tokens);
+            used += reserved;
+            return new TokenReservation(day, reserved);
+        }
+    }
+
+    /// <summary>
+    /// Replaces a reservation by what the call really used. A reservation counted on an earlier day went
+    /// with that day's total, so only the real usage is added to today's.
+    /// </summary>
+    public void Settle(TokenReservation reservation, long actual)
+    {
+        lock (gate)
+        {
+            Roll();
+            var refund = reservation.Day == day ? reservation.Tokens : 0;
+            used = Math.Max(0, used + Math.Max(0, actual) - refund);
         }
     }
 
@@ -84,3 +96,6 @@ public sealed class TokenBudget
 
     private DateOnly Today() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), zone).DateTime);
 }
+
+/// <summary>An estimate counted before a model call, and the budget day it was counted on.</summary>
+public readonly record struct TokenReservation(DateOnly Day, long Tokens);
