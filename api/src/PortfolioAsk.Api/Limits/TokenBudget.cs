@@ -58,6 +58,20 @@ public sealed class TokenBudget
         }
     }
 
+    /// <summary>
+    /// Replaces a reservation made with <see cref="Record"/> by what the call really used. If the day rolled
+    /// over in between, the reservation went with yesterday's count, so only the real usage is added.
+    /// </summary>
+    public void Settle(long reserved, long actual)
+    {
+        lock (gate)
+        {
+            var sameDay = Today() == day;
+            Roll();
+            used = Math.Max(0, used + Math.Max(0, actual) - (sameDay ? Math.Max(0, reserved) : 0));
+        }
+    }
+
     private void Roll()
     {
         var today = Today();

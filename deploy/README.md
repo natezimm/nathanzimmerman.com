@@ -13,7 +13,9 @@ and needs no CORS.
 | `deploy/compose.yaml`                | `~/portfolio-ask/compose.yaml`              | The container, with a 256 MB memory cap, read-only filesystem and no privileges. CI copies it on every deploy. |
 | (none)                               | `~/portfolio-ask/.env`                      | The federation IDs and the kill switch. Created by the first deploy, edited by hand, never committed.          |
 | `deploy/nginx-ask.conf`              | inside the nathanzimmerman.com server block | The `location` that forwards `/api/ask`. Installed once by hand.                                               |
+| `deploy/nginx-ask-limit.conf`        | `/etc/nginx/conf.d/nz-ask-limit.conf`       | The `limit_req` zone that location uses to shed floods before they reach the API. Installed once by hand.      |
 | `deploy/nginx-security-headers.conf` | inside the nathanzimmerman.com server block | The site's security headers (CSP, HSTS and the rest). nginx ignores `public/_headers`. Installed once by hand. |
+| `deploy/nginx-site.conf`             | inside the nathanzimmerman.com server block | `error_page 404` and the `try_files` line, so unknown paths get a real 404. Installed once by hand.            |
 
 ## What runs when
 
@@ -34,8 +36,10 @@ site's deploy. It logs in to GHCR with the job's own short-lived token, kept in
 1. **Merge to `main`.** The first deploy creates `~/portfolio-ask/.env` with `ASK_ENABLED=false` and
    an empty key, starts the container and checks `http://127.0.0.1:8095/api/ask/health` on the VM.
    Nothing calls Anthropic while the switch is off.
-2. **Install the nginx location.** Paste `deploy/nginx-ask.conf` into the HTTPS `server` block for
-   `nathanzimmerman.com` (in `/etc/nginx/sites-available/`), above `location /`, then:
+2. **Install the nginx location.** Copy `deploy/nginx-ask-limit.conf` to
+   `/etc/nginx/conf.d/nz-ask-limit.conf` (it defines the request-rate zone the location uses), then paste
+   `deploy/nginx-ask.conf` into the HTTPS `server` block for `nathanzimmerman.com` (in
+   `/etc/nginx/sites-available/`), above `location /`, then:
 
    ```sh
    sudo nginx -t && sudo systemctl reload nginx

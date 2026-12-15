@@ -1,6 +1,6 @@
 import { Mail, MapPin, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { useState, useRef } from 'react';
+import { useState, useRef, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,6 +14,8 @@ const MAX_EMAIL_LENGTH = 254;
 const MAX_MESSAGE_LENGTH = 2000;
 const SUBMIT_COOLDOWN_MS = 30000;
 
+const noUpdates = () => () => {};
+
 const sanitizeInput = (input: string): string => {
   return input.replace(/[<>]/g, '').trim();
 };
@@ -25,6 +27,13 @@ const Contact = () => {
     message: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The form is in the prerendered HTML. Until React has taken it over, a submit would be the browser's
+  // own, so the button stays disabled until then (false in the prerender and during hydration).
+  const ready = useSyncExternalStore(
+    noUpdates,
+    () => true,
+    () => false
+  );
   const lastSubmitTime = useRef<number>(0);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -194,7 +203,12 @@ const Contact = () => {
               {/* Form card, edged by the same gradient as the hero portrait */}
               <div className="relative overflow-hidden rounded-2xl p-[1.5px] bg-gradient-to-br from-sky-400/60 via-slate-200/90 to-slate-200/90 dark:from-sky-400/50 dark:via-white/15 dark:to-white/10 shadow-sm">
                 <div className="relative rounded-[calc(1rem-1.5px)] bg-card text-card-foreground p-6 md:p-8">
-                  <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* method="post": if the browser ever submits this itself, nothing goes into a URL. */}
+                  <form
+                    method="post"
+                    onSubmit={handleSubmit}
+                    className="space-y-6"
+                  >
                     <div className="space-y-2">
                       <label htmlFor="name" className="text-sm font-medium">
                         Name
@@ -248,7 +262,7 @@ const Contact = () => {
                     <Button
                       type="submit"
                       size="lg"
-                      disabled={isSubmitting}
+                      disabled={!ready || isSubmitting}
                       className="group/send w-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-sky-500/20 hover:shadow-sky-500/35 transition-all duration-300"
                     >
                       {isSubmitting ? 'Sending...' : 'Send Message'}

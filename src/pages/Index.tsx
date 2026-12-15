@@ -9,6 +9,7 @@ import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import { HOME_HEAD, usePageHead } from '@/lib/pageHead';
 import { useAskMeta } from '@/lib/askClient';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Its own chunk, fetched only when the API says Ask is on, so the first load does not grow.
 const Ask = lazy(() => import('@/components/Ask'));
@@ -52,9 +53,12 @@ const Index = () => {
           <Experience />
           <Projects />
           {askMeta && (
-            <Suspense fallback={null}>
-              <Ask meta={askMeta} />
-            </Suspense>
+            // Ask is optional: if its chunk fails to load, the page carries on without it.
+            <ErrorBoundary quiet>
+              <Suspense fallback={null}>
+                <Ask meta={askMeta} />
+              </Suspense>
+            </ErrorBoundary>
           )}
           <Contact />
         </main>

@@ -9,10 +9,12 @@
 //
 // This writes dist/projects/<slug>/index.html for each project, and
 // dist/privacy/index.html, each with its own title, description, canonical
-// link and Open Graph tags, and a sitemap that lists exactly those pages. Project URLs end in a slash: nginx's
-// `try_files $uri $uri/ /index.html` serves /projects/<slug>/index.html for
-// /projects/<slug>/ and redirects /projects/<slug> there, so the slash form is
-// the canonical one and the app links to it. The React app then takes over.
+// link and Open Graph tags, a sitemap that lists exactly those pages, and a
+// noindex 404.html. Project URLs end in a slash: nginx's `try_files $uri $uri/ =404`
+// (deploy/nginx-site.conf) serves /projects/<slug>/index.html for /projects/<slug>/
+// and redirects /projects/<slug> there, so the slash form is the canonical one and
+// the app links to it. The React app then takes over.
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -89,6 +91,27 @@ const pageFor = (head, altText, type = 'article') => {
   return html;
 };
 
+// The Content Security Policy allows index.html's one inline script (the theme script) by its hash. If
+// the script changed, the live policy would block it, so fail here and say what to paste.
+const inlineScripts = [...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+  ([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
+);
+for (const file of ['deploy/nginx-security-headers.conf', 'public/_headers']) {
+  const policy = await readFile(
+    path.resolve(import.meta.dirname, '..', file),
+    'utf8'
+  );
+  for (const hash of inlineScripts) {
+    if (!policy.includes(hash)) {
+      throw new Error(
+        `index.html's inline script is not allowed by the Content Security Policy in ${file}. ` +
+          `Put ${hash} in its script-src (in place of the old hash) in deploy/nginx-security-headers.conf ` +
+          `and public/_headers, then reinstall the nginx file on the VM (deploy/README.md).`
+      );
+    }
+  }
+}
+
 for (const project of projects) {
   const dir = path.join(dist, 'projects', project.slug);
   await mkdir(dir, { recursive: true });
@@ -107,6 +130,22 @@ await writeFile(
     'website'
   )
 );
+
+// What nginx serves for any path that isn't a file (error_page 404 in deploy/nginx-site.conf): a real
+// 404 status with the app's shell, so the app still shows its not-found page. No canonical link, and
+// noindex, so search engines don't file it as a copy of the home page.
+let notFound = shell;
+notFound = replaceOnce(
+  notFound,
+  /<title>[^<]*<\/title>/g,
+  '<title>Page not found · Nathan Zimmerman</title>'
+);
+notFound = replaceOnce(
+  notFound,
+  /\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/g,
+  '\n    <meta name="robots" content="noindex" />'
+);
+await writeFile(path.join(dist, '404.html'), notFound);
 
 // Homepage last: the pages above are built from the shell with an empty root.
 const ssrDir = path.resolve(import.meta.dirname, '../dist-ssr');
@@ -162,5 +201,5 @@ ${urls
 );
 
 console.log(
-  `Prerendered the homepage, ${projects.length} project pages, the privacy page and the sitemap into dist/`
+  `Prerendered the homepage, ${projects.length} project pages, the privacy page, 404.html and the sitemap into dist/`
 );
