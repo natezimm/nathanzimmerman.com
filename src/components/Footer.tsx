@@ -1,8 +1,24 @@
+import { useSyncExternalStore } from 'react';
 import { Activity, ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Github, Linkedin } from '@/components/shared/BrandIcons';
 
+const noUpdates = () => () => {};
+
+/**
+ * The homepage is prerendered at build time, so its HTML carries the build's year. Hydration renders that
+ * same year (__BUILD_YEAR__), so a visit in a later year still matches the HTML, then switches to this year.
+ */
+const useCurrentYear = () =>
+  useSyncExternalStore(
+    noUpdates,
+    () => new Date().getFullYear(),
+    () => __BUILD_YEAR__
+  );
+
 const Footer = () => {
+  const year = useCurrentYear();
+
   return (
     <footer className="relative bg-background py-12">
       {/* Glowing top edge */}
@@ -23,8 +39,8 @@ const Footer = () => {
           </button>
 
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Nathan Zimmerman. Built with React &
-            Tailwind. Thanks for stopping by.
+            © {year} Nathan Zimmerman. Built with React & Tailwind. Thanks for
+            stopping by.
           </p>
 
           <Link

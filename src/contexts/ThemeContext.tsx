@@ -5,6 +5,7 @@ import {
   useState,
   ReactNode,
 } from 'react';
+import { readStorage, writeStorage } from '@/lib/storage';
 
 type Theme = 'light' | 'dark';
 
@@ -21,7 +22,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     // Nothing renders differently by theme (the toggle follows the <html>
     // class), so this state never makes hydration disagree with the HTML.
     if (typeof window === 'undefined') return 'dark';
-    const savedTheme = localStorage.getItem('theme');
+    const savedTheme = readStorage('theme');
     if (savedTheme === 'light' || savedTheme === 'dark') {
       return savedTheme;
     }
@@ -33,7 +34,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
-    localStorage.setItem('theme', theme);
+    writeStorage('theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

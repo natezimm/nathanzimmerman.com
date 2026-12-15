@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => ({
   },
   // vite preview serves the built site to Playwright, which stubs /api itself.
   preview: { proxy: {} },
+  // The prerendered footer's year; the client hydrates with it, then shows the current year (Footer.tsx).
+  define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
   plugins: [react(), preloadLatinFonts()],
   resolve: {
     alias: {

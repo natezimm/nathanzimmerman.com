@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      var t = localStorage.getItem('theme');
+      // localStorage throws when the visitor blocks site data; fall back to dark.
+      var t = null;
+      try {
+        t = localStorage.getItem('theme');
+      } catch (e) {}
       document.documentElement.classList.add(t === 'light' ? 'light' : 'dark');
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

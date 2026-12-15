@@ -228,6 +228,56 @@ test.describe('portfolio experience', () => {
     expect([...hosts].filter((host) => host.includes('font'))).toEqual([]);
   });
 
+  test('hydrates a later year without errors, showing that year', async ({
+    page,
+  }) => {
+    // The HTML is prerendered with the build's year; a visit next year must still hydrate cleanly.
+    const nextYear = new Date().getFullYear() + 1;
+    await page.clock.install({ time: new Date(`${nextYear}-01-01T12:00:00`) });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await expect(page.locator('footer')).toContainText(`© ${nextYear}`);
+    expect(errors).toEqual([]);
+  });
+
+  test('starts and keeps the contact form in the page when site data is blocked', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('The operation is insecure.', 'SecurityError');
+        },
+      });
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.getByRole('button', { name: 'Toggle theme' }).first().click();
+    await expect(page.locator('html')).toHaveClass(/light/);
+
+    await page.getByLabel('Name').fill('Test');
+    await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com');
+    await page.getByRole('textbox', { name: 'Message' }).fill('Hello');
+    await page.getByRole('button', { name: /Send Message/ }).click();
+    // Handled by the app, never a native submit that puts the message in the URL.
+    await expect(
+      page.getByText(/not configured|Failed to send|Message sent/)
+    ).toBeVisible();
+    expect(page.url()).not.toContain('message=');
+    expect(errors).toEqual([]);
+
+    await page.goto('/projects/wheelhouse/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Wheelhouse'
+    );
+  });
+
   test('offers a skip link to the main content', async ({ page }) => {
     await page.goto('/');
 
