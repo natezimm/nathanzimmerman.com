@@ -76,6 +76,33 @@ describe('ThemeContext', () => {
     expect(localStorage.getItem('theme')).toBe('light');
   });
 
+  it('starts in dark and still toggles when storage is blocked', async () => {
+    const blocked = () => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    };
+    const getItem = vi
+      .spyOn(localStorage, 'getItem')
+      .mockImplementation(blocked);
+    const setItem = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation(blocked);
+
+    render(
+      <ThemeProvider>
+        <ThemeInspector />
+      </ThemeProvider>
+    );
+
+    expect(screen.getByTestId('theme')).toHaveTextContent('dark');
+    fireEvent.click(screen.getByTestId('toggle'));
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains('light')).toBe(true);
+    });
+
+    getItem.mockRestore();
+    setItem.mockRestore();
+  });
+
   it('throws when used outside provider', () => {
     const consoleError = vi
       .spyOn(console, 'error')

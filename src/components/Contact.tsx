@@ -1,7 +1,6 @@
 import { Mail, MapPin, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { useState, useRef } from 'react';
-import emailjs from '@emailjs/browser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -93,6 +92,9 @@ const Contact = () => {
         date: currentDate,
       };
 
+      // Loaded on send: EmailJS reads localStorage when its module loads, which throws when the visitor
+      // blocks site data, and in the main bundle that would stop the whole site from starting.
+      const { default: emailjs } = await import('@emailjs/browser');
       await emailjs.send(serviceId, templateId, templateParams, publicKey);
 
       lastSubmitTime.current = Date.now();
