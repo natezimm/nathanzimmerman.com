@@ -44,3 +44,47 @@ updates:
     ignore:
       - dependency-name: node
         update-types: ['version-update:semver-major']
+
+  # The Ask my portfolio API. The audit in security.yml only fails on known advisories; this keeps the
+  # packages in Directory.Packages.props current. A major .NET release moves with global.json, by hand.
+  - package-ecosystem: nuget
+    directory: /api
+    schedule:
+      interval: monthly
+    groups:
+      nuget:
+        patterns: ['*']
+      nuget-security:
+        applies-to: security-updates
+        patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  # The SDK in api/global.json: new feature bands and patches within .NET 11.
+  - package-ecosystem: dotnet-sdk
+    directory: /api
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  # api/Dockerfile's .NET images, kept on the same major as global.json.
+  - package-ecosystem: docker
+    directory: /api
+    schedule:
+      interval: monthly
+    groups:
+      api-docker:
+        patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  # infra/ pins providers with ~> constraints, which already take minor releases, so a pull request here
+  # means a new major provider release to read about before applying by hand.
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule:
+      interval: monthly
