@@ -1,0 +1,28 @@
+name: Agent rules
+
+# Checks the rules in AGENTS.md that a script can hold: branch names, and docs
+# that never name a server. See scripts/check_agent_rules.py.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check the checker
+        run: python3 scripts/check_agent_rules.py --self-test
+      - name: Check branch name and docs
+        env:
+          # Private names (an instance, a server account) to keep out of every
+          # tracked file. A repository variable, so the list is never committed.
+          AGENT_RULES_FORBIDDEN: ${{ vars.AGENT_RULES_FORBIDDEN }}
+        run: python3 scripts/check_agent_rules.py
