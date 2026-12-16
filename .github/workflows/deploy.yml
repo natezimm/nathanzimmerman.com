@@ -6,10 +6,20 @@ on:
   push:
     branches: ['main']
 
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the older run. Runs on main queue instead, so merges
+# deploy one at a time and in order.
+concurrency:
+  group: ci-deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
     permissions:
       contents: read
+    timeout-minutes: 20
     # Playwright 1.60 cannot install Chromium on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
 
@@ -18,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -26,14 +36,46 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The browser download is cached per Playwright version; the system libraries it needs come from
+      # apt on every run, since they live outside the cache.
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browser
+        id: playwright-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
       - name: Install Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       - name: Run quality gate
         run: npm run quality
 
-      # The npm packages behind this build, as an SPDX SBOM kept with the run's artifacts.
+      # The HTML report, with traces and screenshots of retried or failed tests.
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # The npm packages behind this build, as an SPDX SBOM kept with the run's artifacts. Only builds that
+      # deploy need one, as only they need the artifact below.
       - name: SBOM of the shipped packages
+        if: github.event_name == 'push'
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
@@ -41,6 +83,7 @@ jobs:
           artifact-name: sbom.spdx.json
 
       - name: Upload build artifact
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
@@ -57,6 +100,11 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Never two deploys at once, whichever workflow run started them.
+    concurrency:
+      group: deploy-site
+      cancel-in-progress: false
 
     steps:
       - name: Download build artifact
@@ -73,12 +121,15 @@ jobs:
           subject-path: 'dist/**'
 
       - name: Setup SSH
+        # Secrets reach the script as environment variables, never pasted into its text.
         env:
+          GCP_SSH_KEY: ${{ secrets.GCP_SSH_KEY }}
           GCP_KNOWN_HOSTS: ${{ secrets.GCP_KNOWN_HOSTS }}
+          GCP_HOST: ${{ secrets.GCP_HOST }}
+          GCP_USER: ${{ secrets.GCP_USER }}
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.GCP_SSH_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077 && printf '%s\n' "$GCP_SSH_KEY" > ~/.ssh/id_rsa)
 
           if [ -z "$GCP_KNOWN_HOSTS" ]; then
             echo "GCP_KNOWN_HOSTS secret is not set; refusing to connect without a pinned host key"
@@ -89,8 +140,8 @@ jobs:
 
           cat <<EOF2 > ~/.ssh/config
           Host gcp
-            HostName ${{ secrets.GCP_HOST }}
-            User ${{ secrets.GCP_USER }}
+            HostName $GCP_HOST
+            User $GCP_USER
             IdentityFile ~/.ssh/id_rsa
             StrictHostKeyChecking yes
           EOF2
@@ -106,15 +157,20 @@ jobs:
           # the last deploy that used it, and only files retired more than a week ago are deleted.
           ls dist/assets | ssh gcp 'cd /var/www/nathanzimmerman.com/assets && cat > /tmp/nz-current-assets && xargs -r touch -c -- < /tmp/nz-current-assets && find . -maxdepth 1 -type f -mtime +7 -printf "%f\n" | grep -vxF -f /tmp/nz-current-assets | xargs -r rm -f --; rm -f /tmp/nz-current-assets'
 
+      # The site must answer, and with this build: its homepage must load the entry script this build made.
       - name: Health check
         run: |
-          echo "Waiting for site to be available..."
-          sleep 5
-
-          echo "Checking nathanzimmerman.com..."
-          curl -f https://nathanzimmerman.com || {
-            echo "Health check failed"
+          entry=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/index.html | head -1)
+          if [ -z "$entry" ]; then
+            echo "::error::No entry script found in dist/index.html."
             exit 1
-          }
-
-          echo "Health check passed"
+          fi
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 15 https://nathanzimmerman.com/ | grep -qF "$entry"; then
+              echo "nathanzimmerman.com serves this build ($entry)."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::nathanzimmerman.com does not answer, or does not serve this build's $entry."
+          exit 1
