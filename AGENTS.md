@@ -1,5 +1,42 @@
 # Portfolio agent guide
 
+## Start here
+
+**Write a contract before you change anything.** Put it in your first reply, and in `PROGRESS.md` for work that will span sessions:
+
+- **Goal:** the outcome, in one sentence.
+- **Inputs:** the files, issue or data you start from.
+- **Output:** what will change: files, behavior, a pull request.
+- **Constraints:** the rules below and anything the request rules out.
+- **done_when:** the command whose result proves the work, such as a named test that fails now and will pass.
+
+**Prove it; don't predict it.**
+
+1. Write a test that fails on the current code, run it, and show the failure. For docs-only work, done_when is the check that covers the files (`npx prettier --check <files>` and `python3 scripts/check_agent_rules.py`).
+2. Make the change.
+3. Run the full suite: `npm run quality` (formatting, lint, typecheck, coverage and Playwright), plus `dotnet test api/PortfolioAsk.slnx` when the change touches `api/`.
+4. Report every check you ran and its result. For anything still failing, give the expected result, the actual result and the output, and name any check you did not run.
+
+Stop after three attempts at the same failure, or as soon as an attempt gives the same result as the one before, and report what you tried instead of trying again. Never edit, skip or loosen the test that grades a fix to make it pass; if that test is wrong, stop and say why. "Should pass now" is not done: done_when passing in this session is.
+
+**Where things live**
+
+- Commands: [Commands](#commands) below.
+- Design: [docs/architecture.md](docs/architecture.md) (diagrams; some parts are stale, so trust the code), [docs/adr/](docs/adr/) (why) and [docs/security.md](docs/security.md) (threat model for Ask my portfolio).
+- Code: [Where to work](#where-to-work) below maps `src/`; [Ask my portfolio](#ask-my-portfolio-api) covers `api/`; `infra/` is Terraform.
+- Tests: colocated `src/**/*.test.ts(x)` (Vitest), `e2e/` (Playwright), `api/tests/` (xUnit).
+- Deploying: [deploy/README.md](deploy/README.md) and [Verification and delivery](#verification-and-delivery) below.
+
+**Rules a check enforces.** When a rule keeps being broken, add a check (a test, a lint rule, a hook, a CI step) rather than another line of prose.
+
+- Branch names never start with `claude`, nothing is pushed straight to `main`, and nothing is force-pushed (`--force-with-lease` on your own unmerged branch is fine). `.claude/hooks/branch_guard.py` stops those commands in Claude Code, and `agent-rules.yml` fails a pull request from such a branch.
+- Docs never name a server: no IP addresses (examples use 192.0.2.0/24, 198.51.100.0/24 or 203.0.113.0/24), home folder paths, SSH user names or private instance names. `scripts/check_agent_rules.py`, run by `agent-rules.yml`, checks every tracked Markdown file, and every tracked file for the terms in the `AGENT_RULES_FORBIDDEN` repository variable. Run it before pushing.
+- `.claude/settings.json` keeps Claude Code from reading `.env` files.
+- The homepage renders without hydration errors: `e2e/portfolio.spec.ts`.
+- `api/corpus.json` stays an allowlist of named files: `api/tests/PortfolioAsk.Tests/CorpusLoaderTests.cs`.
+
+**`PROGRESS.md`** (git-ignored) carries long work between sessions: the contract, what is done, decisions, dead ends and the next step. Read it first if it exists, and delete it once the work merges.
+
 ## Scope and workspace
 
 This repository is Nathan Zimmerman's public portfolio: a React/TypeScript SPA built with Vite, Tailwind, and Radix UI. It features four separately deployed sibling repositories: `../wheelhouse` (calendar.nathanzimmerman.com), `../know-ball` (knowball.), `../rabbit-ears` (rabbitears.) and `../brick-breaker-resume` (resume.). They are independent Git repositories, not npm workspaces. Read a sibling's `AGENTS.md` before changing it. Nerdle, Sudoku and Blackjack are retired: they appear only under Earlier projects with GitHub links, so do not add live links or subdomains for them.

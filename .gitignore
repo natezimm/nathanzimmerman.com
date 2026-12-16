@@ -48,3 +48,7 @@ api/models/files/
 api/corpus-repos/
 api/generated/
 api/index.json
+
+# Agent session notes and local Claude Code settings
+PROGRESS.md
+.claude/settings.local.json
