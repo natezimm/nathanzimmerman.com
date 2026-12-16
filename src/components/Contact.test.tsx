@@ -42,6 +42,15 @@ describe('Contact form', () => {
     });
   };
 
+  it('never lets the browser submit the form into a URL', () => {
+    render(<Contact />);
+    const button = screen.getByRole('button', { name: /Send Message/ });
+
+    expect(button.closest('form')).toHaveAttribute('method', 'post');
+    // Enabled once React runs the form; the prerendered HTML has it disabled.
+    expect(button).toBeEnabled();
+  });
+
   it('submits successfully and resets fields', async () => {
     (emailjs.send as MockSend).mockResolvedValue({});
     render(<Contact />);

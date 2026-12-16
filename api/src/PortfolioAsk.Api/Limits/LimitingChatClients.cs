@@ -31,12 +31,18 @@ public sealed class KillSwitchChatClient(IChatClient inner, IOptionsMonitor<AskO
 }
 
 /// <summary>
-/// Refuses a call before it is made when today's budget is spent, and records each response's usage after it.
-/// A response without usage counts as <see cref="UnreportedUsage"/> tokens, so a missing field can't make calls free.
+/// Refuses a call before it is made when today's budget is spent. Every call that is sent reserves an estimate
+/// first (the prompt's characters over three, plus the output cap) and settles to the response's usage after.
+/// A call that fails, times out or is cancelled because the visitor left keeps its estimate: Anthropic may
+/// have billed it, and an uncounted failure would let a script that posts and disconnects spend for free.
+/// A response without usage counts as at least <see cref="UnreportedUsage"/> tokens.
 /// </summary>
 public sealed class TokenBudgetChatClient(IChatClient inner, TokenBudget budget, ILogger<TokenBudgetChatClient> logger) : DelegatingChatClient(inner)
 {
     public const long UnreportedUsage = 4_000;
+
+    /// <summary>The output cap assumed when a call sets none.</summary>
+    public const int DefaultOutputTokens = 1_024;
 
     public override async Task<ChatResponse> GetResponseAsync(
         IEnumerable<ChatMessage> messages, ChatOptions? chatOptions = null, CancellationToken cancellationToken = default)
@@ -46,17 +52,35 @@ public sealed class TokenBudgetChatClient(IChatClient inner, TokenBudget budget,
             throw new BudgetExhaustedException();
         }
 
-        var response = await base.GetResponseAsync(messages, chatOptions, cancellationToken);
+        var sent = messages as IReadOnlyCollection<ChatMessage> ?? messages.ToList();
+        var reservation = budget.Reserve(Estimate(sent, chatOptions));
+        var reserved = reservation.Tokens;
+
+        ChatResponse response;
+        try
+        {
+            response = await base.GetResponseAsync(sent, chatOptions, cancellationToken);
+        }
+        catch
+        {
+            logger.LogWarning("A model call ended without a response; counting its estimate of {Tokens} tokens", reserved);
+            throw;
+        }
+
         var tokens = response.Usage?.TotalTokenCount
             ?? (response.Usage is { InputTokenCount: { } input, OutputTokenCount: { } output } ? input + output : null);
         if (tokens is null)
         {
-            logger.LogWarning("A response had no usage; counting {Tokens} tokens", UnreportedUsage);
+            logger.LogWarning("A response had no usage; counting {Tokens} tokens", Math.Max(reserved, UnreportedUsage));
         }
 
-        budget.Record(tokens ?? UnreportedUsage);
+        budget.Settle(reservation, tokens ?? Math.Max(reserved, UnreportedUsage));
         return response;
     }
+
+    /// <summary>An upper-end guess at a call's cost: about three characters a token, plus the whole output cap.</summary>
+    public static long Estimate(IEnumerable<ChatMessage> messages, ChatOptions? chatOptions) =>
+        messages.Sum(m => (long)(m.Text?.Length ?? 0)) / 3 + (chatOptions?.MaxOutputTokens ?? DefaultOutputTokens);
 
     public override IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
         IEnumerable<ChatMessage> messages, ChatOptions? chatOptions = null, CancellationToken cancellationToken = default) =>

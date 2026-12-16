@@ -4,6 +4,23 @@ import { useEffect } from 'react';
 const NotFound = () => {
   const location = useLocation();
 
+  // Moving here inside the app keeps the last page's head; mark this one as not a page to index.
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'Page not found · Nathan Zimmerman';
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    canonical?.remove();
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex';
+    document.head.appendChild(robots);
+    return () => {
+      robots.remove();
+      if (canonical) document.head.appendChild(canonical);
+      document.title = previousTitle;
+    };
+  }, []);
+
   useEffect(() => {
     console.error(
       '404 Error: User attempted to access non-existent route:',
