@@ -2,7 +2,7 @@
 """Checks the rules this repository keeps for every contributor, person or agent.
 
 - A branch name never starts with "claude".
-- Docs (tracked Markdown) never name a server: no IP addresses, home folder paths
+- Docs (tracked Markdown) never name a server: no IPv4 or IPv6 addresses, home folder paths
   or SSH user names. Examples use the documentation ranges (192.0.2.0/24,
   198.51.100.0/24, 203.0.113.0/24) and placeholders such as YOU@host.
 - No tracked file contains a term listed in AGENT_RULES_FORBIDDEN (separated by
@@ -18,6 +18,7 @@ Usage: python3 scripts/check_agent_rules.py [--branch NAME] [--self-test]
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import os
 import re
 import subprocess
@@ -29,6 +30,10 @@ IPV4 = re.compile(r"(?<![\w.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\w]|
 # Addresses that identify no one's server: loopback, "any", the cloud metadata
 # server every VM shares, and the ranges RFC 5737 reserves for documentation.
 ALLOWED_IP_PREFIXES = ("127.", "0.0.0.0", "169.254.169.254", "192.0.2.", "198.51.100.", "203.0.113.")
+
+IPV6 = re.compile(r"(?<![\w:.])[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){2,7}(?:(?:\.\d{1,3}){3})?(?![\w:])")
+# Loopback and the range RFC 3849 reserves for documentation.
+ALLOWED_IPV6 = (ipaddress.ip_network("::1/128"), ipaddress.ip_network("2001:db8::/32"))
 
 HOME_PATH = re.compile(r"(?<![\w.])(?:/home/|/Users/|[A-Za-z]:\\Users\\)([A-Za-z0-9_.-]+)")
 # Container and CI accounts, and placeholders.
@@ -48,6 +53,18 @@ def ip_findings(line: str) -> list[str]:
         address = match.group(0)
         if not address.startswith(ALLOWED_IP_PREFIXES):
             found.append(f"IP address {address} (use 192.0.2.x, 198.51.100.x or 203.0.113.x in examples)")
+    for match in IPV6.finditer(line):
+        try:
+            address = ipaddress.IPv6Address(match.group(0))
+        except ValueError:
+            continue
+        mapped = address.ipv4_mapped
+        if mapped is not None:
+            if not str(mapped).startswith(ALLOWED_IP_PREFIXES):
+                found.append(f"IP address {match.group(0)}")
+            continue
+        if not any(address in network for network in ALLOWED_IPV6):
+            found.append(f"IP address {match.group(0)} (use 2001:db8:: in examples)")
     return found
 
 
@@ -144,6 +161,12 @@ SELF_TEST = [
     ("Bind to 0.0.0.0 or 127.0.0.1.", False),
     ("Ask the metadata server at 169.254.169.254.", False),
     ("Upgrade to 1.2.3 then v4.5.6.7", False),
+    ("The VM's address is 2600:1900:4000:abcd::1.", True),
+    ("Docker used fd00:dead:beef::5 today", True),
+    ("Examples use 2001:db8::10 and ::1.", False),
+    ("Proxy sends ::ffff:203.0.113.5", False),
+    ("Proxy sends ::ffff:10.1.2.3", True),
+    ("Starts at 12:30:45 and calls std::vector", False),
     ("Version 11.0.0-rc.3.26522.148 of dotnet-ef", False),
     ("Files live in /home/nathan/apps/know-ball.", True),
     ("Open /Users/someone/Desktop/shot.png", True),

@@ -3,7 +3,8 @@
 
 - No branch whose name starts with "claude" is created or pushed.
 - Nothing is pushed straight to main or master; changes arrive by pull request.
-- No push uses --force or -f (--force-with-lease is allowed).
+- No push uses --force or -f (--force-with-lease is allowed), and none pushes
+  every branch, mirrors or deletes remote branches.
 
 Exit code 2 blocks the command and shows the reason to the agent.
 """
@@ -19,8 +20,12 @@ import sys
 PROTECTED = {"main", "master"}
 
 
-def current_branch() -> str:
-    folder = os.environ.get("CLAUDE_PROJECT_DIR", ".")
+# Git options that come before the subcommand and take a value.
+GLOBAL_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
+
+
+def current_branch(folder: str | None = None) -> str:
+    folder = folder or os.environ.get("CLAUDE_PROJECT_DIR", ".")
     result = subprocess.run(["git", "-C", folder, "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
     return result.stdout.strip()
 
@@ -28,9 +33,20 @@ def current_branch() -> str:
 def problem(command: str) -> str | None:
     for segment in re.split(r"&&|\|\||;|\n", command):
         words = segment.split()
-        if len(words) < 2 or words[0] != "git":
+        if not words or words[0] != "git":
             continue
-        verb, rest = words[1], words[2:]
+        folder, index = None, 1
+        while index < len(words) and words[index].startswith("-"):
+            option = words[index]
+            if option in GLOBAL_WITH_VALUE and index + 1 < len(words):
+                if option == "-C":
+                    folder = words[index + 1].strip("\"'")
+                index += 2
+            else:
+                index += 1
+        if index >= len(words):
+            continue
+        verb, rest = words[index], words[index + 1 :]
         new_name = None
         if verb in {"checkout", "switch"}:
             for flag in ("-b", "-B", "-c", "-C"):
@@ -45,12 +61,14 @@ def problem(command: str) -> str | None:
         if verb == "push":
             if any(word in ("--force", "-f") or (word.startswith("+") and len(word) > 1) for word in rest):
                 return "Force pushes are blocked. Use --force-with-lease only on your own unmerged branch, or push a new branch."
+            if any(word in ("--all", "--mirror", "--branches", "--delete", "-d") for word in rest):
+                return "Pushing every branch, mirroring or deleting remote branches is blocked. Push one named branch."
             refs = [word.strip("\"'") for word in rest if not word.startswith("-")][1:]
-            targets = [ref.split(":")[-1] for ref in refs] or [current_branch()]
+            targets = [ref.split(":")[-1] for ref in refs] or [current_branch(folder)]
             for target in targets:
                 target = target.removeprefix("refs/heads/")
                 if target == "HEAD":
-                    target = current_branch()
+                    target = current_branch(folder)
                 if target.lower().startswith("claude"):
                     return f'Branch "{target}" starts with "claude". Rename it first: git branch -m <name-for-the-change>.'
                 if target in PROTECTED:
