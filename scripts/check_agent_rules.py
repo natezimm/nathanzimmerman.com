@@ -131,6 +131,13 @@ def read_text(path: str) -> str | None:
     return data.decode("utf-8", errors="replace")
 
 
+def redact(text: str, terms: list[str]) -> str:
+    """Replaces each private term in a message with its number, so CI logs never show it."""
+    for index, term in enumerate(terms, start=1):
+        text = re.sub(re.escape(term), f"[forbidden term #{index}]", text, flags=re.IGNORECASE)
+    return text
+
+
 def check(branch: str) -> list[str]:
     problems = branch_findings(branch)
     terms = [term.lower() for term in forbidden_terms()]
@@ -143,7 +150,7 @@ def check(branch: str) -> list[str]:
             continue
         for number, line in enumerate(text.splitlines(), start=1):
             if is_doc:
-                problems += [f"{path}:{number}: {finding}" for finding in doc_findings(line)]
+                problems += [f"{path}:{number}: {redact(finding, terms)}" for finding in doc_findings(line)]
             lowered = line.lower()
             for index, term in enumerate(terms, start=1):
                 if term in lowered and ALLOW_MARKER not in line:
@@ -194,7 +201,11 @@ def self_test() -> int:
         if bool(branch_findings(branch)) != expected:
             failures += 1
             print(f"self-test: wrong branch result for {branch}")
-    total = len(SELF_TEST) + 4
+    redacted = redact("SSH user name PrivateAcct@", ["privateacct"])
+    if "privateacct" in redacted.lower():
+        failures += 1
+        print(f"self-test: private term not redacted: {redacted}")
+    total = len(SELF_TEST) + 5
     print(f"self-test: {total - failures} of {total} cases passed")
     return 1 if failures else 0
 
