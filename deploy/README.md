@@ -132,6 +132,19 @@ docker compose logs --tail 50 ask     # one line per question: outcome, score, t
 docker stats --no-stream portfolio-ask-ask-1
 ```
 
+### How many questions
+
+The API keeps a count of questions per day (Eastern time) in `usage.json` on the `portfolio-ask_usage`
+volume, so it survives deploys, unlike the log. Each day has `questions`, how many were `answered`,
+`refused` (off-topic, not in the docs, budget) or `failed`, and the tokens used. The questions
+themselves are never saved. The last 400 days are kept.
+
+```sh
+sudo cat /var/lib/docker/volumes/portfolio-ask_usage/_data/usage.json
+```
+
+Questions asked while `ASK_ENABLED=false` are not counted, and your own test questions are.
+
 ## Memory
 
 Measured locally with this image under the same 256 MB cap, read-only filesystem and dropped

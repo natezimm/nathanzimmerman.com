@@ -31,6 +31,8 @@ services:
       ANTHROPIC_SERVICE_ACCOUNT_ID: ${ANTHROPIC_SERVICE_ACCOUNT_ID:-}
       ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
       Ask__Enabled: ${ASK_ENABLED:-false}
+      # Questions per day by outcome, kept across deploys (deploy/README.md). Never the questions themselves.
+      Ask__UsagePath: /data/usage.json
       # nginx reaches the container from this network's gateway, so only its X-Forwarded-For counts.
       ForwardedHeaders__KnownNetworks__0: 172.31.252.0/24
     # Only nginx on this machine can reach it.
@@ -38,15 +40,20 @@ services:
       - '127.0.0.1:8095:8080'
     # Measured locally under this cap: 98 MB at start, 121 MB after 51 questions (deploy/README.md).
     mem_limit: 256m
-    # Nothing in the container writes to disk, so its filesystem is read-only and it keeps no privileges.
+    # The filesystem is read-only apart from the usage volume, and the container keeps no privileges.
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      - usage:/data
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+
+volumes:
+  usage:
 
 networks:
   default:
