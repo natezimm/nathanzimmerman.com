@@ -241,7 +241,9 @@ jobs:
           # Docker config, so another app deploying at the same time cannot overwrite or sign out of it.
           DOCKER_CONFIG_SETUP='export DOCKER_CONFIG=$HOME/.docker-portfolio-ask; mkdir -p "$DOCKER_CONFIG"; [ -L "$DOCKER_CONFIG/cli-plugins" ] || [ ! -d "$HOME/.docker/cli-plugins" ] || ln -s "$HOME/.docker/cli-plugins" "$DOCKER_CONFIG/cli-plugins"'
           printf '%s' "$REGISTRY_TOKEN" | $SSH "$GCP_USER@$GCP_HOST" "$DOCKER_CONFIG_SETUP; docker login ghcr.io -u ${{ github.actor }} --password-stdin"
-          $SSH "$GCP_USER@$GCP_HOST" "$DOCKER_CONFIG_SETUP; cd portfolio-ask && sed -i '/^ASK_TAG=/d' .env && echo 'ASK_TAG=$TAG' >> .env && docker compose pull -q && docker compose up -d --remove-orphans && docker image prune -f"
+          # Each deploy pulls a commit-tagged image. Keep a week of them for rollback; older ones are
+          # still in GHCR. The label limits the second prune to this repository's images.
+          $SSH "$GCP_USER@$GCP_HOST" "$DOCKER_CONFIG_SETUP; cd portfolio-ask && sed -i '/^ASK_TAG=/d' .env && echo 'ASK_TAG=$TAG' >> .env && docker compose pull -q && docker compose up -d --remove-orphans && docker image prune -f && docker image prune -af --filter label=org.opencontainers.image.source=https://github.com/natezimm/nathanzimmerman.com --filter until=168h"
           for i in $(seq 1 30); do
             if $SSH "$GCP_USER@$GCP_HOST" "curl -fs http://127.0.0.1:8095/api/ask/health" >/dev/null; then
               echo "Deployed $TAG; the API is healthy on the VM."
