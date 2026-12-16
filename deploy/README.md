@@ -26,6 +26,8 @@ and needs no CORS.
   So a change to a sibling's docs reaches the site within a day, with no PR and no manual step. If
   the run fails, GitHub emails you like any failed workflow, and the old index keeps serving.
 - **Run workflow** on the Actions tab does a full rebuild and deploy at any time.
+- **After every deploy** the VM drops Ask images more than 7 days old that no container uses, so
+  nightly rebuilds don't fill the shared disk. A rollback to an older commit pulls its image from GHCR again.
 
 The deploy uses the same `GCP_HOST`, `GCP_USER`, `GCP_SSH_KEY` and `GCP_KNOWN_HOSTS` secrets as the
 site's deploy. It logs in to GHCR with the job's own short-lived token, kept in
