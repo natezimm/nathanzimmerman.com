@@ -56,6 +56,12 @@ public sealed class AskOptions
 
     public string ModelsPath { get; set; } = "models/files";
 
+    /// <summary>
+    /// Where the daily question counts are saved. The container sets it to a file on a volume; empty keeps them
+    /// in memory only, as in tests and local runs.
+    /// </summary>
+    public string UsagePath { get; set; } = "";
+
     /// <summary>The suggested questions the section shows. Each one is in the eval set.</summary>
     public List<string> Suggestions { get; set; } = [];
 }

@@ -28,6 +28,9 @@ COPY models/files/ ./models/files/
 ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_gcServer=0 \
     DOTNET_GCConserveMemory=5
+# The daily question counts live on a volume mounted here (deploy/compose.yaml). Docker copies this folder's
+# owner to a new volume, so the app user can write it while the rest of the filesystem stays read-only.
+RUN mkdir /data && chown "$APP_UID" /data
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "PortfolioAsk.Api.dll"]

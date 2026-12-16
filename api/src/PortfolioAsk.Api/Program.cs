@@ -5,6 +5,7 @@ using PortfolioAsk.Api.Ask;
 using PortfolioAsk.Api.Auth;
 using PortfolioAsk.Api.Health;
 using PortfolioAsk.Api.Limits;
+using PortfolioAsk.Api.Usage;
 using PortfolioAsk.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,7 @@ builder.Services.AddKeyedSingleton<IChatClient>(AnthropicModel.ServiceKey, (serv
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TokenBudget>();
+builder.Services.AddSingleton<DailyCounts>();
 builder.Services.AddSingleton<AskService>();
 builder.Services.AddAskRateLimits();
 

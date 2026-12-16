@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using PortfolioAsk.Api.Limits;
+using PortfolioAsk.Api.Usage;
 using PortfolioAsk.Core;
 
 namespace PortfolioAsk.Api.Ask;
@@ -12,7 +13,8 @@ public sealed class ModelUnavailableException(string message, Exception? inner =
 /// <summary>
 /// One question, start to finish: embed it locally, take the closest chunks, refuse without a model call if
 /// nothing is close, otherwise make one call through the kill switch and budget layers and validate the answer.
-/// Logs one line per question with the outcome, score, tokens and time, and never the question itself.
+/// Logs one line per question with the outcome, score, tokens and time, and never the question itself, and
+/// adds it to <see cref="DailyCounts"/>.
 /// </summary>
 public sealed class AskService
 {
@@ -21,6 +23,7 @@ public sealed class AskService
     private readonly IChatClient chat;
     private readonly IOptionsMonitor<AskOptions> options;
     private readonly ILogger<AskService> logger;
+    private readonly DailyCounts counts;
 
     public AskService(
         IEmbeddingGenerator<string, Embedding<float>> embedder,
@@ -28,8 +31,10 @@ public sealed class AskService
         [FromKeyedServices(AnthropicModel.ServiceKey)] IChatClient model,
         TokenBudget budget,
         IOptionsMonitor<AskOptions> options,
+        DailyCounts counts,
         ILoggerFactory loggers)
     {
+        this.counts = counts;
         this.embedder = embedder;
         this.index = index;
         this.options = options;
@@ -90,7 +95,9 @@ public sealed class AskService
         return result;
     }
 
-    private void Log(string outcome, string? reason, float topScore, UsageDetails? usage, int unknownMarkers, long started) =>
+    private void Log(string outcome, string? reason, float topScore, UsageDetails? usage, int unknownMarkers, long started)
+    {
+        counts.Record(outcome, usage?.InputTokenCount ?? 0, usage?.OutputTokenCount ?? 0);
         logger.LogInformation(
             "Ask {Outcome} {Reason}: top score {TopScore:F3}, {InputTokens} in / {OutputTokens} out tokens, {UnknownMarkers} unknown citations, {ElapsedMs} ms",
             outcome,
@@ -100,4 +107,5 @@ public sealed class AskService
             usage?.OutputTokenCount ?? 0,
             unknownMarkers,
             (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+    }
 }
