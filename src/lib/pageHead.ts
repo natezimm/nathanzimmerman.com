@@ -15,7 +15,7 @@ export type PageHead = {
 export const HOME_HEAD: PageHead = {
   title: 'Nathan Zimmerman | Software Engineer',
   description:
-    'Nathan Zimmerman – Software Engineer specializing in C#, .NET, and Angular, building full-stack web apps on AWS and Azure.',
+    'Nathan Zimmerman is a software engineer who builds full-stack web apps with C#, .NET and Angular on AWS and Azure.',
   path: '/',
   image: '/og-image.jpg',
 };

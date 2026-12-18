@@ -95,7 +95,7 @@ export const projectEntries: ProjectEntry[] = [
       {
         title: 'Google Calendar is the source of truth',
         detail:
-          'The API caches Google with incremental sync tokens and writes to Google first with the cached etag in If-Match, so a stale edit gets Google’s version back as a 409 instead of overwriting it.',
+          "The API caches Google with incremental sync tokens and writes to Google first with the cached etag in If-Match, so a stale edit gets Google's version back as a 409 instead of overwriting it.",
       },
       {
         title: 'Optimistic edits with idempotent retries',
@@ -110,7 +110,7 @@ export const projectEntries: ProjectEntry[] = [
       {
         title: 'Family isolation by default',
         detail:
-          'Every family-owned table has an EF Core query filter on the signed-in family, so a query that forgets the family returns nothing rather than someone else’s events.',
+          "Every family-owned table has an EF Core query filter on the signed-in family, so a query that leaves out the family returns nothing rather than someone else's events.",
       },
       {
         title: 'Staged, automatic releases',
@@ -143,7 +143,7 @@ export const projectEntries: ProjectEntry[] = [
     summary:
       'Daily sports trivia: eleven games across the NBA, NFL, MLB and NHL, from a sports word game to guess-the-player puzzles and a stats quiz, with new dailies every midnight Eastern. Fed by a nightly import of every NBA player since 1947.',
     problem:
-      'Daily puzzle games live or die on fairness and trust: the answer cannot leak, a flaky connection cannot cost a guess, and tomorrow’s puzzle has to exist even when a data source has a bad night. Know Ball is built around those three promises.',
+      "A daily puzzle game has to be fair. The answer cannot leak, a flaky connection cannot cost a guess, and tomorrow's puzzle has to exist even when a data source fails overnight. Know Ball is built to guarantee each of those.",
     kind: 'Playable',
     stack: [
       'ASP.NET Core 11',
@@ -155,9 +155,9 @@ export const projectEntries: ProjectEntry[] = [
     ],
     features: [
       'Letter Jacket: a sports word in six tries, as many rounds as you like',
-      'Scouting Report, Career Path and Back of the Card: guess today’s NBA, NFL or MLB player',
+      "Scouting Report, Career Path and Back of the Card: guess today's NBA, NFL or MLB player",
       'Team Photo, Pass It On, Trophy Room, Wrong Locker, Draft Class and Born and Raised: rosters, teammates, awards, drafts and birthplaces',
-      'Numbers Don’t Lie: five stats questions across four leagues',
+      "Numbers Don't Lie: five stats questions across four leagues",
       'Practice rounds, an archive, streaks and a spoiler-free share card',
       'Installable on a phone and built phone-first',
     ],
@@ -213,7 +213,7 @@ export const projectEntries: ProjectEntry[] = [
     summary:
       'Folders of old shows become channels on a curved CRT picture, driven by an IR or phone remote. The demo gives every visitor a TV of their own, with their phone as the remote.',
     problem:
-      'Streaming apps ask what you want to watch; old TV just had something on. Rabbit Ears brings back flipping channels on a mini PC under the TV, and two remotes, a browser page and a video player all have to agree on what is on screen without ever disagreeing.',
+      'Streaming apps ask what you want to watch; old TV just had something on. Rabbit Ears brings back flipping channels on a mini PC under the TV, and two remotes, a browser page and a video player all have to agree on what is on screen.',
     kind: 'Live demo',
     stack: ['ASP.NET Core 10', 'SignalR', 'Angular 22', 'WebGL', 'mpv'],
     features: [
@@ -247,7 +247,7 @@ export const projectEntries: ProjectEntry[] = [
       {
         title: 'A public demo without accounts',
         detail:
-          'Per-visitor rooms, idle cleanup and per-address rate limits, deliberately not authentication.',
+          'Per-visitor rooms, idle cleanup and per-address rate limits take the place of sign-in.',
       },
     ],
     links: {

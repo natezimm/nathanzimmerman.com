@@ -159,9 +159,9 @@ const HeroGame = ({ reducedMotion }: HeroGameProps) => {
         onPointerEnter={handlePointerEnter}
         className="relative rounded-2xl overflow-hidden aspect-[4/5.15] touch-pan-y bg-slate-200 dark:bg-slate-950/50 group-hover:ring-2 group-hover:ring-sky-400/30 group-hover:shadow-[0_0_30px_rgba(56,189,248,0.2)] transition-all duration-500"
       >
-        {/* Portrait with Clean Photo Crossfade Transition */}
+        {/* Portrait: the photo crossfades to an illustration on hover */}
         <div className="hero-photo-fade absolute inset-x-0 bottom-0 h-[84%]">
-          {/* Base Real Headshot */}
+          {/* Photo headshot */}
           <picture>
             <source srcSet={nathanPortraitAvif} type="image/avif" />
             <source srcSet={nathanPortraitWebp} type="image/webp" />
@@ -198,10 +198,10 @@ const HeroGame = ({ reducedMotion }: HeroGameProps) => {
             ))}
         </div>
 
-        {/* Subtle inner shadow / gradient */}
+        {/* Inner shadow gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/10 dark:from-slate-950/60 via-transparent to-transparent pointer-events-none" />
 
-        {/* Skill Bricks */}
+        {/* Skill bricks */}
         <div
           aria-hidden="true"
           data-testid="hero-game-bricks"
@@ -254,7 +254,7 @@ const HeroGame = ({ reducedMotion }: HeroGameProps) => {
         </div>
       </div>
 
-      {/* Scoreboard & Controls */}
+      {/* Scoreboard and controls */}
       <div className="flex items-center justify-between gap-3 pt-2 sm:pt-2.5 pl-1 font-mono text-xs text-muted-foreground">
         <span aria-hidden="true" className="shrink-0">
           SCORE{' '}

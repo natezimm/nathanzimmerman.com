@@ -178,7 +178,7 @@ const ProjectCard = ({ project }: { project: ProjectEntry }) => {
                 }
               >
                 <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-                Live Demo
+                Live demo
               </a>
             </Button>
           </div>
@@ -201,11 +201,11 @@ const Projects = () => (
       <div className="max-w-6xl mx-auto">
         <ScrollReveal className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4 font-heading tracking-tight">
-            Featured <span className="gradient-text">Projects</span>
+            Featured <span className="gradient-text">projects</span>
           </h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             Full-stack apps I designed, built, tested and run in production,
-            each with a live demo you can try right now.
+            each with a live demo.
           </p>
         </ScrollReveal>
 

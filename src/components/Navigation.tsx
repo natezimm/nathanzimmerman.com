@@ -132,7 +132,7 @@ const Navigation = () => {
             NZ
           </a>
 
-          {/* Desktop Navigation */}
+          {/* Desktop navigation */}
           <div className="hidden md:flex items-center gap-5">
             <ul className="flex items-center gap-1">
               {navItems.map((item) => {
@@ -181,7 +181,7 @@ const Navigation = () => {
             <ThemeToggle />
           </div>
 
-          {/* Mobile Menu Button & Theme Toggle */}
+          {/* Mobile menu button and theme toggle */}
           <div className="md:hidden flex items-center gap-1">
             <ThemeToggle />
             <button
@@ -223,7 +223,7 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile navigation drawer */}
         {isMobileMenuOpen && (
           <div
             id={MOBILE_MENU_ID}

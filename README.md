@@ -1,6 +1,6 @@
 # Nathan Zimmerman, portfolio
 
-My portfolio at [nathanzimmerman.com](https://nathanzimmerman.com): a React and TypeScript single-page site that features my projects with live demos, screen recordings and a page of details for each.
+My portfolio at [nathanzimmerman.com](https://nathanzimmerman.com): a React and TypeScript single-page site with my projects, their live demos, screen recordings and a page of details for each.
 
 [![CI](https://github.com/natezimm/nathanzimmerman.com/actions/workflows/deploy.yml/badge.svg)](https://github.com/natezimm/nathanzimmerman.com/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -31,22 +31,22 @@ when updating dependencies; `npm run typecheck` runs TypeScript 7's `tsc`.
 
 ## Available scripts
 
-- `npm run dev` – Vite development server with Fast Refresh.
-- `npm run build` – Production bundle for static hosting (outputs in `dist/`), then `scripts/prerender-routes.mjs` writes each project page's own `<head>` and the sitemap (see Search and link previews).
-- `npm run build:dev` – Build with the development mode configuration.
-- `npm run preview` – Serve the build locally for a final sanity check.
-- `npm run lint` - ESLint across the whole workspace (powered by `@eslint/js` + TypeScript).
-- `npm run format` / `npm run format:check` - Prettier write/check modes using the shared repo style.
-- `npm run typecheck` - TypeScript compilation with `noEmit`.
-- `npm run quality` - Full gate: format check, lint, typecheck, coverage, and the Playwright suite against a production build.
-- `npm run test` - Vitest suite covering shared helpers, context, and visible sections.
-- `npm run test:watch` – Watch mode for the Vitest suite.
-- `npm run test:coverage` – Vitest with V8 coverage and the thresholds in `vite.config.ts`.
-- `npm run test:e2e` – Playwright end-to-end tests against a production preview.
-- `npm run test:e2e:headed` / `npm run test:e2e:ui` – Debug Playwright in headed or UI mode.
-- `npm run images:project -- <screenshot.png> <slug>` – Convert a project screenshot into the site's image set (see below).
-- `npm run images:social` – Redraw the 1200 × 630 link-preview cards in `public/og-image.jpg` and `public/og/<slug>.jpg` (set `CHROMIUM_PATH` to use an installed Chromium).
-- `npm run diagrams` – Render `docs/diagrams/*.mmd` to the SVGs the project pages show (set `PUPPETEER_EXECUTABLE_PATH` to use an installed Chromium).
+- `npm run dev`: Vite development server with Fast Refresh.
+- `npm run build`: Production bundle for static hosting in `dist/`, then `scripts/prerender-routes.mjs` writes each project page's own `<head>` and the sitemap (see Search and link previews).
+- `npm run build:dev`: Build with the development mode configuration.
+- `npm run preview`: Serve the production build locally.
+- `npm run lint`: ESLint with `@eslint/js` and the TypeScript rules across the repository.
+- `npm run format` and `npm run format:check`: Prettier, writing or checking.
+- `npm run typecheck`: TypeScript compilation with `noEmit`.
+- `npm run quality`: Full gate: format check, lint, typecheck, coverage, and the Playwright suite against a production build.
+- `npm run test`: Vitest suite for the helpers, the theme context and the page sections.
+- `npm run test:watch`: Watch mode for the Vitest suite.
+- `npm run test:coverage`: Vitest with V8 coverage and the thresholds in `vite.config.ts`.
+- `npm run test:e2e`: Playwright end-to-end tests against a production preview.
+- `npm run test:e2e:headed` and `npm run test:e2e:ui`: Debug Playwright in headed or UI mode.
+- `npm run images:project -- <screenshot.png> <slug>`: Convert a project screenshot into the site's image set (see below).
+- `npm run images:social`: Redraw the 1200 × 630 link-preview cards in `public/og-image.jpg` and `public/og/<slug>.jpg` (set `CHROMIUM_PATH` to use an installed Chromium).
+- `npm run diagrams`: Render `docs/diagrams/*.mmd` to the SVGs the project pages show (set `PUPPETEER_EXECUTABLE_PATH` to use an installed Chromium).
 
 ## Project screenshots
 
@@ -96,20 +96,20 @@ The preview pictures are drawn by `npm run images:social` from each project's ti
 
 ## Project layout
 
-- `src/components/` – Hero, About, Projects, Contact, Footer, and shared UI primitives (including a theme toggle).
-- `src/contexts/ThemeContext.tsx` – theme persistence, system preference detection, and toggles wrapped around the app.
-- `src/pages/` – `Index` for the home page, `ProjectDetail` for project pages at `/projects/:slug`, `NotFound` for everything else.
-- `src/data/portfolioData.ts` – featured and earlier projects, and the experience timeline.
-- `src/lib/` – utilities such as `cn()` (clsx + tailwind-merge) helpers used throughout.
-- `src/assets/` – screenshots, recordings (`video/`) and rendered diagrams (`diagrams/`); `public/` is served as is.
-- `docs/diagrams/` – Mermaid sources for the project page diagrams.
-- `api/` – the Ask my portfolio API, indexer and tests (.NET 11); `deploy/` – its Compose file, nginx location and runbook.
+- `src/components/`: Hero, About, Experience, Projects, Contact, Footer, the theme toggle and shared UI components.
+- `src/contexts/ThemeContext.tsx`: saves the light or dark theme and provides the toggle to the app.
+- `src/pages/`: `Index` for the home page, `ProjectDetail` for project pages at `/projects/:slug`, `NotFound` for everything else.
+- `src/data/portfolioData.ts`: featured and earlier projects, and the experience timeline.
+- `src/lib/`: shared helpers, such as `cn()`, which combines clsx and tailwind-merge.
+- `src/assets/`: screenshots, recordings (`video/`) and rendered diagrams (`diagrams/`); `public/` is served as is.
+- `docs/diagrams/`: Mermaid sources for the project page diagrams.
+- `api/`: the Ask my portfolio API, indexer and tests, in .NET 11.
+- `deploy/`: the API's Compose file, nginx location and runbook.
 
-## Testing & quality
+## Testing and quality
 
-- CI runs `npm run quality` on pull requests and pushes to `main` before deployment
-- Coverage is enforced as part of CI to prevent regressions
-- Coverage thresholds:
+- CI runs `npm run quality` on pull requests and on pushes to `main` before deployment.
+- CI fails when coverage drops below these thresholds:
   - Lines >= 67%
   - Statements >= 66%
   - Functions >= 64%
@@ -117,38 +117,36 @@ The preview pictures are drawn by `npm run images:social` from each project's ti
 
 Tooling:
 
-- Vitest + Testing Library for component, context, and integration tests
-- Playwright for cross-viewport end-to-end smoke coverage, with `/api/ask` stubbed
-- `ask.yml` runs the API tests (no key needed) and a free retrieval check on every pull request that touches the API or the docs; the paid end-to-end eval (`ask-evals.yml`) runs on demand
-- ESLint for consistent TypeScript and React conventions
-- Prettier for formatting
+- Vitest and Testing Library for component, context and integration tests.
+- Playwright for end-to-end smoke tests on desktop and mobile viewports, with `/api/ask` stubbed.
+- `ask.yml` runs the API tests, which need no key, and a free retrieval check on every pull request that touches the API or the docs. The paid end-to-end eval, `ask-evals.yml`, runs on demand.
+- ESLint for TypeScript and React rules.
+- Prettier for formatting.
 
 ## Security
 
-The site implements multiple layers of security:
-
-### HTTP Security Headers (`deploy/nginx-security-headers.conf`)
+### HTTP security headers (`deploy/nginx-security-headers.conf`)
 
 The VM's nginx sends these. `public/_headers` holds the same policy in Netlify's format, which nginx ignores.
 
-- **Content-Security-Policy (CSP)** – Restricts resource loading to trusted origins, preventing XSS and data injection attacks
-- **X-Content-Type-Options: nosniff** – Prevents MIME type sniffing
-- **X-Frame-Options: DENY** – Blocks clickjacking by preventing iframe embedding
-- **Referrer-Policy: strict-origin-when-cross-origin** – Controls referrer information leakage
-- **Permissions-Policy** – Disables access to camera, microphone, geolocation, and FLoC tracking
-- **Strict-Transport-Security** – Tells browsers to use HTTPS for a year
+- **Content-Security-Policy (CSP)**: Limits scripts, styles and connections to listed origins, which blocks injected scripts.
+- **X-Content-Type-Options: nosniff**: Stops browsers from guessing a file's MIME type.
+- **X-Frame-Options: DENY**: Stops other sites from framing the page, which blocks clickjacking.
+- **Referrer-Policy: strict-origin-when-cross-origin**: Sends only the origin, not the full URL, to other sites.
+- **Permissions-Policy**: Turns off the camera, microphone, geolocation and FLoC tracking.
+- **Strict-Transport-Security**: Tells browsers to use HTTPS for a year.
 
-### Contact Form Protection
+### Contact form protection
 
-- **Input sanitization** – Strips potentially dangerous HTML characters to prevent XSS
-- **Length limits** – Enforces maximum lengths (name: 100, email: 254, message: 2000 chars)
-- **Rate limiting** – 30-second cooldown between submissions to prevent spam
-- **Environment variable isolation** – EmailJS credentials stored in env vars, not in code
+- **Input sanitization**: Strips `<` and `>` from every field.
+- **Length limits**: Name up to 100 characters, email up to 254 and message up to 2,000.
+- **Rate limiting**: A 30-second cooldown between submissions.
+- **Configuration**: The EmailJS IDs come from `VITE_EMAILJS_*` environment variables, not code. They are public in the browser bundle, so they hold no secret.
 
-### Caching Strategy
+### Caching
 
-- Static assets (JS, CSS, images, fonts) cached for 1 year with content hashing
-- HTML files use `must-revalidate` to ensure users always get the latest version
+- Hashed static assets, such as JavaScript, CSS, images and fonts, are cached for a year.
+- HTML files use `must-revalidate`, so browsers check for a new version on every visit.
 
 ## Deployment
 

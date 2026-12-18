@@ -128,14 +128,14 @@ const Hero = () => {
       className="relative min-h-[95vh] flex items-center justify-center overflow-hidden bg-background pt-20 pb-12 sm:pt-24 sm:pb-16 lg:py-24"
     >
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        {/* Dynamic Background Atmosphere */}
+        {/* Background glow */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] rounded-full bg-purple-500/20 blur-[70px] md:blur-[130px]" />
           <div className="absolute top-[15%] right-[-10%] w-[40%] h-[40%] rounded-full bg-sky-500/20 blur-[60px] md:blur-[120px]" />
           <div className="absolute bottom-[-10%] left-[25%] w-[50%] h-[50%] rounded-full bg-cyan-500/15 blur-[80px] md:blur-[140px]" />
         </div>
 
-        {/* Grid Pattern Overlay */}
+        {/* Grid overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808015_1px,transparent_1px),linear-gradient(to_bottom,#80808015_1px,transparent_1px)] bg-[size:28px_28px] opacity-75" />
 
         {/* Cursor spotlight: ambient glow plus the grid lines it lights up */}
@@ -143,14 +143,14 @@ const Hero = () => {
         <div className="hero-lit-grid absolute inset-0" />
       </div>
 
-      {/* Hero Content */}
+      {/* Hero content */}
       <div className="relative z-10 container px-4 sm:px-6 mx-auto animate-fade-in">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center max-w-6xl mx-auto">
-          {/* Left Column: Headlines, Role typing, Bio, CTAs. On mobile the
-              column dissolves so the resume links can sit below the card. */}
+          {/* Left column: greeting, typed roles, bio and buttons. On mobile the
+              column is display: contents, so the resume links can sit below the card. */}
           <div className="contents lg:block lg:col-span-7 text-center lg:text-left lg:space-y-6">
             <div className="space-y-5 sm:space-y-6">
-              {/* Live Role Badge */}
+              {/* Current role badge */}
               <div className="animate-rise inline-flex items-center gap-2.5 rounded-full border border-sky-400/40 dark:border-sky-400/35 bg-sky-500/10 dark:bg-sky-500/15 px-4 py-1.5 text-xs sm:text-sm font-semibold sm:font-medium text-sky-700 dark:text-sky-200 shadow-sm backdrop-blur-md">
                 <span
                   aria-hidden="true"
@@ -159,7 +159,7 @@ const Hero = () => {
                 <span>Software Engineer II @ Nelnet</span>
               </div>
 
-              {/* Main Greeting */}
+              {/* Greeting */}
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight font-heading leading-[1.1]">
                 {GREETING_WORDS.map(({ word, delay }) => (
                   <Fragment key={word}>
@@ -173,7 +173,7 @@ const Hero = () => {
                 </span>
               </h1>
 
-              {/* Accessible Typing Subtitle */}
+              {/* Typed role subtitle */}
               <p
                 className="text-xl sm:text-2xl md:text-3xl text-muted-foreground font-light min-h-[1.5em]"
                 aria-label={fullRolesText}
@@ -192,15 +192,14 @@ const Hero = () => {
                 <span className="sr-only">{fullRolesText}</span>
               </p>
 
-              {/* Bio Paragraph: the largest text on a phone, so it paints at once, with no entrance */}
+              {/* Bio: the largest text on a phone, so it paints at once with no entrance animation */}
               <p className="text-base sm:text-lg text-foreground/85 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                Former special education teacher turned software engineer,
-                bringing empathy and clear thinking to enterprise fintech. I
-                build clean, reliable systems from frontend interfaces to
-                backend microservices.
+                Former special education teacher, now a software engineer in
+                enterprise fintech. I build payment systems in Angular, C# and
+                .NET, frontend and backend.
               </p>
 
-              {/* Buttons & Socials */}
+              {/* Buttons and social links */}
               <div className="animate-rise [--rise-delay:320ms] pt-2">
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
                   <Button
@@ -208,7 +207,7 @@ const Hero = () => {
                     className="h-12 px-8 text-base rounded-full bg-primary text-primary-foreground font-medium shadow-lg shadow-sky-500/20 hover:shadow-sky-500/35 transition-all duration-300 hover:-translate-y-0.5"
                     onClick={() => scrollToSection('projects')}
                   >
-                    View My Work
+                    View my work
                   </Button>
                   <Button
                     size="lg"
@@ -216,7 +215,7 @@ const Hero = () => {
                     className="h-12 px-8 text-base rounded-full border border-edge-strong bg-surface hover:bg-surface-hover text-foreground backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 shadow-sm"
                     onClick={() => scrollToSection('contact')}
                   >
-                    Get In Touch
+                    Get in touch
                   </Button>
 
                   <div className="flex items-center gap-2.5 pl-1">
@@ -275,14 +274,14 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* Right Column: Playable Portrait Card */}
+          {/* Right column: the playable portrait card */}
           <div className="lg:col-span-5 flex justify-center relative">
             <div className="relative w-full max-w-[380px] sm:max-w-[420px]">
-              {/* Glowing Aura behind the card */}
+              {/* Glow behind the card */}
               <div className="absolute inset-0 -m-6 sm:-m-10 rounded-full bg-gradient-to-tr from-cyan-500/25 via-sky-500/20 to-purple-600/25 blur-3xl opacity-80 pointer-events-none" />
 
               <div className="hero-tilt relative">
-                {/* Floating Top Telemetry Pill, lifted off the card for depth */}
+                {/* Pill above the card naming the current domain */}
                 <div className="hidden sm:block absolute -top-4 -right-3 z-20 [transform:translateZ(40px)]">
                   <div className="bg-white/60 dark:bg-card/50 backdrop-blur-md rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/90 dark:border-white/20 shadow-xl shadow-slate-900/10 dark:shadow-slate-950/50 flex items-center gap-2 sm:gap-3">
                     <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -299,13 +298,13 @@ const Hero = () => {
                   </div>
                 </div>
 
-                {/* Central Portrait Card, edged by a soft gradient */}
+                {/* Portrait card with a gradient border */}
                 <div
                   ref={cardRef}
                   className="group relative rounded-[2rem] p-[1.5px] overflow-hidden bg-gradient-to-br from-sky-400/60 via-slate-200/90 to-slate-200/90 dark:from-sky-400/50 dark:via-white/15 dark:to-white/10 shadow-2xl shadow-slate-900/10 dark:shadow-slate-950/50"
                 >
                   <div className="relative rounded-[calc(2rem-1.5px)] p-3 sm:p-3.5 bg-card">
-                    {/* Header System Line */}
+                    {/* Card title bar */}
                     <div className="flex items-center justify-between mb-2 sm:mb-2.5">
                       <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-secondary/80 border border-edge text-xs font-mono text-muted-foreground transition-colors group-hover:border-sky-400/30">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
@@ -323,7 +322,7 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Scroll Indicator */}
+        {/* Scroll-down button */}
         <div className="hidden sm:block text-center pt-10">
           <button
             onClick={() => scrollToSection('about')}

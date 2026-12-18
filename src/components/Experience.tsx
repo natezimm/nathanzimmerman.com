@@ -17,27 +17,26 @@ const Experience = () => {
       id="experience"
       className="py-16 md:py-20 relative overflow-hidden scroll-mt-4"
     >
-      {/* Background ambient glow */}
+      {/* Background glow */}
       <div className="absolute top-1/3 right-0 w-[500px] h-[500px] bg-cyan-500/5 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-10 left-0 w-[400px] h-[400px] bg-purple-500/5 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="container px-4 sm:px-6 mx-auto relative z-10">
         <div className="max-w-5xl mx-auto">
-          {/* Section Header */}
+          {/* Section header */}
           <ScrollReveal className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-4 font-heading tracking-tight">
-              Work <span className="gradient-text">Experience</span>
+              Work <span className="gradient-text">experience</span>
             </h2>
             <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Software engineering roles across enterprise fintech, cloud
-              systems, and high-scale platforms.
+              Software engineering since 2019, in fintech and at Amazon.
             </p>
           </ScrollReveal>
 
-          {/* Career Git Graph: --lane is the engineering branch, --origin the path before it */}
+          {/* Career git graph: --lane is the engineering branch, --origin the path before it */}
           <MotionConfig reducedMotion="user">
             <div className="relative [--lane:8px] md:[--lane:16px] [--origin:28px] md:[--origin:56px]">
-              {/* Git Log Caption */}
+              {/* Git log caption */}
               <ScrollReveal className="mb-6 pl-9 md:pl-20">
                 <SectionCaption
                   command="git log --graph nathan/career"
@@ -45,7 +44,7 @@ const Experience = () => {
                 />
               </ScrollReveal>
 
-              {/* Engineering Branch */}
+              {/* Engineering branch */}
               <div className="relative">
                 <SpotlightGroup className="space-y-8">
                   {experienceItems.map((item, index) => {
@@ -57,7 +56,7 @@ const Experience = () => {
                         key={`${item.title}-${item.company}`}
                         className="relative group"
                       >
-                        {/* Lane Segment */}
+                        {/* Lane segment */}
                         <motion.span
                           aria-hidden="true"
                           data-testid="career-lane"
@@ -70,7 +69,7 @@ const Experience = () => {
                           transition={{ duration: 0.9, ease: LANE_EASE }}
                         />
 
-                        {/* Commit Node */}
+                        {/* Commit node */}
                         <motion.span
                           aria-hidden="true"
                           className="absolute z-10 top-[42px] left-[var(--lane)] h-0 w-0"
@@ -93,7 +92,7 @@ const Experience = () => {
                         </motion.span>
 
                         <ScrollReveal className="pl-9 md:pl-20" delay={0.1}>
-                          {/* Experience Card */}
+                          {/* Experience card */}
                           <article className="spotlight-card glass-card p-6 sm:p-8 hover:border-brand/40 transition-all duration-300 card-glow shadow-sm">
                             {isCurrent && (
                               <span className="absolute -top-3 left-6 sm:left-8 inline-flex items-center rounded-full border border-emerald-500/50 dark:border-emerald-400/45 bg-emerald-50 dark:bg-emerald-950 px-2.5 py-0.5 font-mono text-xs font-semibold text-success">
@@ -101,7 +100,7 @@ const Experience = () => {
                               </span>
                             )}
 
-                            {/* Top Header Row */}
+                            {/* Header row */}
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                               <div>
                                 <h3 className="text-xl sm:text-2xl font-bold text-foreground group-hover:text-primary transition-colors font-heading">
@@ -113,7 +112,7 @@ const Experience = () => {
                                 </div>
                               </div>
 
-                              {/* Period Badge */}
+                              {/* Period badge */}
                               <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full bg-secondary/80 border border-edge px-3 py-1 text-xs font-medium text-muted-foreground">
                                 <Calendar className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400" />
                                 <span>{item.period}</span>
@@ -139,7 +138,7 @@ const Experience = () => {
                               ))}
                             </ul>
 
-                            {/* Tech Stack Tags */}
+                            {/* Tech stack tags */}
                             <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-border/40">
                               <span className="text-xs font-semibold text-muted-foreground mr-1">
                                 Stack:
@@ -161,7 +160,7 @@ const Experience = () => {
                 </SpotlightGroup>
               </div>
 
-              {/* Branch Point: engineering forked from the path before it */}
+              {/* Branch point: engineering forked from the path before it */}
               <div className="relative pb-8">
                 <svg
                   aria-hidden="true"
@@ -201,7 +200,7 @@ const Experience = () => {
                   git checkout -b engineering
                 </span>
 
-                {/* Origin Lane */}
+                {/* Origin lane */}
                 <motion.span
                   aria-hidden="true"
                   className="absolute top-16 bottom-0 left-[calc(var(--origin)_-_1px)] w-0.5 origin-top bg-gradient-to-b from-violet-400 via-violet-400/70 to-transparent"

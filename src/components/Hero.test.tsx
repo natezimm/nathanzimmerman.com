@@ -71,10 +71,10 @@ describe('Hero section', () => {
   it('scrolls to featured sections', () => {
     render(<Hero />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'View My Work' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View my work' }));
     expect(projectsElement.scrollIntoView).toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Get In Touch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get in touch' }));
     expect(contactElement.scrollIntoView).toHaveBeenCalled();
 
     fireEvent.click(screen.getByLabelText('Scroll to about section'));

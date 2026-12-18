@@ -11,36 +11,36 @@ const About = () => {
       color:
         'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_24px_-6px_rgba(34,211,238,0.55)]',
       watermark: 'text-cyan-500',
-      title: 'Full-Stack Development',
+      title: 'Full-stack development',
       description:
-        'Building modern, responsive apps with Angular, React, and TypeScript. I enjoy creating smooth, fast experiences for users.',
+        'Responsive web apps in Angular, React and TypeScript that load fast on any screen.',
     },
     {
       icon: Database,
       color:
         'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20 shadow-[0_0_24px_-6px_rgba(168,85,247,0.55)]',
       watermark: 'text-purple-500',
-      title: 'Backend & Architecture',
+      title: 'Backend and architecture',
       description:
-        'Creating solid backend APIs and services with C#, Node, and Java. Comfortable working with both SQL and NoSQL databases.',
+        'APIs and services in C#, Node and Java, on both SQL and NoSQL databases.',
     },
     {
       icon: Rocket,
       color:
         'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20 shadow-[0_0_24px_-6px_rgba(56,189,248,0.55)]',
       watermark: 'text-sky-500',
-      title: 'Cloud & DevOps',
+      title: 'Cloud and DevOps',
       description:
-        'Deploying apps to AWS and Azure, and keeping things running smoothly with CI/CD pipelines.',
+        'Apps deployed to AWS and Azure through CI/CD pipelines, and kept running in production.',
     },
     {
       icon: Users,
       color:
         'text-success bg-emerald-500/10 border-emerald-500/20 shadow-[0_0_24px_-6px_rgba(52,211,153,0.55)]',
       watermark: 'text-emerald-500',
-      title: 'Team Collaboration',
+      title: 'Teamwork',
       description:
-        'Easy to work with and big on communication. My teaching background helps me explain things clearly and work well with any team.',
+        'I keep my team informed and explain technical ideas plainly, a habit from my years of teaching.',
     },
   ];
 
@@ -55,13 +55,13 @@ const About = () => {
 
       <div className="container px-4 sm:px-6 mx-auto relative z-10">
         <div className="max-w-6xl mx-auto">
-          {/* Section Header */}
+          {/* Section header */}
           <ScrollReveal className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-4 font-heading tracking-tight">
-              About <span className="gradient-text">Me</span>
+              About <span className="gradient-text">me</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Former teacher turned software engineer who loves building useful
+              Former teacher, now a software engineer who likes building useful
               things and learning something new every day.
             </p>
           </ScrollReveal>
@@ -83,28 +83,28 @@ const About = () => {
                   how computers think
                 </strong>
                 . Teaching preschoolers with special needs taught me patience,
-                empathy, and how to break down complex ideas—skills I bring into
-                the way I write code and build software.
+                empathy and how to break down complex ideas. I use the same
+                skills when I write code.
               </p>
               <p>
-                As a full‑stack engineer, I’ve worked with Angular, React, C#,
-                .NET, Node, AWS, and more. I like bouncing between frontend and
-                backend—whatever helps bring an idea to life.
+                As a full‑stack engineer, I've worked with Angular, React, C#,
+                .NET, Node, AWS and more. I like moving between frontend and
+                backend, wherever the work is.
               </p>
               <p>
-                When I’m not coding, I’m probably watching Philly sports,
+                When I'm not coding, I'm probably watching Philly sports,
                 playing guitar, or getting into a good fantasy book.
               </p>
             </ScrollReveal>
 
-            {/* Core Capability Cards Grid */}
+            {/* Skill cards */}
             <SpotlightGroup className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {skills.map((skill, index) => {
                 const Icon = skill.icon;
                 return (
                   <ScrollReveal key={skill.title} delay={0.1 + index * 0.05}>
                     <Card className="spotlight-card group overflow-hidden h-full hover:border-brand/40 transition-all duration-300 card-glow shadow-sm">
-                      {/* Oversized icon watermark */}
+                      {/* Large faded icon behind the card text */}
                       <Icon
                         aria-hidden="true"
                         className={`absolute -right-5 -bottom-5 w-28 h-28 opacity-[0.09] dark:opacity-[0.07] transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-rotate-6 ${skill.watermark}`}

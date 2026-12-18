@@ -21,7 +21,7 @@ describe('Index page', () => {
     await waitFor(
       () => {
         expect(
-          screen.getByRole('heading', { name: /Featured Projects/ })
+          screen.getByRole('heading', { name: /Featured projects/ })
         ).toBeInTheDocument();
       },
       { timeout: 5000 }
@@ -29,7 +29,7 @@ describe('Index page', () => {
     await waitFor(
       () => {
         expect(
-          screen.getByRole('heading', { name: /About Me/ })
+          screen.getByRole('heading', { name: /About me/ })
         ).toBeInTheDocument();
       },
       { timeout: 5000 }
