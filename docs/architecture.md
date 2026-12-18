@@ -1,15 +1,15 @@
 # Architecture
 
-## Runtime Topology
+## Runtime topology
 
-The portfolio is a React 18, TypeScript, and Vite single-page application. Vite builds static assets into `dist/`, while runtime behavior is client-side except for EmailJS contact submission and one same-origin API, `/api/ask`, behind Ask my portfolio.
+The portfolio is a React 19, TypeScript and Vite single-page application. Vite builds static assets into `dist/`, while runtime behavior is client-side except for EmailJS contact submission and one same-origin API, `/api/ask`, behind Ask my portfolio.
 
-## Architecture Diagram
+## Architecture diagram
 
 ```mermaid
 flowchart LR
   Visitor["Visitor browser"] --> Site["nathanzimmerman.com<br/>static host"]
-  Site --> App["React 18 + Vite SPA"]
+  Site --> App["React 19 + Vite SPA"]
   App --> Router["React Router<br/>Index, /projects/:slug, NotFound"]
   Router --> Sections["Home sections<br/>Hero, About, Experience, Projects, Contact"]
   Router --> ProjectPages["Project pages<br/>ProjectDetail, loaded on demand"]
@@ -43,21 +43,21 @@ flowchart LR
   class AskApi site
 ```
 
-## Source Boundaries
+## Source boundaries
 
 `src/pages/` owns route-level composition: `Index` for the home page, `ProjectDetail` for the project page at `/projects/:slug`, and `NotFound`. `src/components/` owns visible sections and shared UI primitives. `src/contexts/` owns app-level theme state. `src/data/portfolioData.ts` holds the featured projects (card and project page content), the earlier projects and the experience timeline, and `src/lib/` holds reusable helpers and analytics utilities.
 
 Each featured project has a screenshot set (`npm run images:project`), a short silent MP4 in `src/assets/video/` that plays on hover and on its project page, and its containers diagram. The diagram sources in `docs/diagrams/` are copies of each project's README diagram; `npm run diagrams` renders them to `src/assets/diagrams/` with Mermaid CLI.
 
-## Quality Gates
+## Quality gates
 
 Run `npm run quality` from the repo root. The gate checks Prettier formatting, ESLint, TypeScript compilation, Vitest coverage thresholds, and the Playwright suite against the production build.
 
-## Deployment Flow
+## Deployment flow
 
 GitHub Actions runs the root quality gate for pull requests and pushes to `main`. Pushes to `main` upload the built `dist/` artifact, download it in the deploy job, sync it to GCP, and verify the production site responds. The server's nginx must fall back to `index.html` for unknown paths so `/projects/<slug>` loads on a direct visit.
 
-## Workspace Connectivity
+## Workspace connectivity
 
 All five projects run on one GCP VM. Its nginx terminates HTTPS for every subdomain and serves the two static sites from folders, or forwards to each app's containers on a loopback port.
 
@@ -110,6 +110,6 @@ Nerdle, Sudoku and Blackjack were retired in October 2026: their demos and subdo
 
 The homepage's Ask section sends a question to `/api/ask`, a .NET 11 minimal API in its own container on the VM. The API embeds the question with a local ONNX model, searches `index.json` (built in CI from the READMEs, architecture notes, decision records and security notes of the five repositories, and baked into the image), refuses when nothing is close, and otherwise asks Claude Haiku 5.5 to answer from the top 6 passages. The server checks every citation and builds every link. A kill switch, a daily token budget, rate limits and prepaid credit cap the spend. [ADR 0001](adr/0001-ask-my-portfolio.md) has the decision and its alternatives, [`security.md`](security.md) the threat model, and `deploy/README.md` the runbook. The nightly `ask.yml` run rebuilds the index when a repository's docs have moved.
 
-## Deferred Architecture Follow-Ups
+## Deferred follow-ups
 
 Keep TypeScript strictness hardening separate from content changes. Future work can tighten `tsconfig` flags incrementally and raise the coverage thresholds toward 80%.

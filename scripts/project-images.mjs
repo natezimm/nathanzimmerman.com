@@ -22,7 +22,7 @@ const [source, slug] = args.filter((arg) => !arg.startsWith('--'));
 if (!source || !slug || !/^[a-z0-9-]+$/.test(slug)) {
   console.error(
     'Usage: npm run images:project -- <screenshot.png> <slug> [--detail]\n' +
-      'The slug is lowercase letters, digits and dashes, e.g. know-ball.'
+      'The slug is lowercase letters, digits and dashes, for example know-ball.'
   );
   process.exit(1);
 }

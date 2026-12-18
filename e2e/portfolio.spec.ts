@@ -322,7 +322,7 @@ test.describe('portfolio experience', () => {
 
     await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Return to Home' }).click();
+    await page.getByRole('link', { name: 'Back to home' }).click();
     await expect(page).toHaveURL('/');
   });
 });

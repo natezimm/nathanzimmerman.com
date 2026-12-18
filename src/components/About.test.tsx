@@ -7,10 +7,10 @@ describe('About section', () => {
     render(<About />);
 
     const skillHeadings = [
-      'Full-Stack Development',
-      'Backend & Architecture',
-      'Cloud & DevOps',
-      'Team Collaboration',
+      'Full-stack development',
+      'Backend and architecture',
+      'Cloud and DevOps',
+      'Teamwork',
     ];
 
     skillHeadings.forEach((skill) => {

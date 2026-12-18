@@ -19,9 +19,10 @@ describe('NotFound page', () => {
       '404 Error: User attempted to access non-existent route:',
       '/missing'
     );
-    expect(
-      screen.getByRole('link', { name: /Return to Home/ })
-    ).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: /Back to home/ })).toHaveAttribute(
+      'href',
+      '/'
+    );
 
     consoleError.mockRestore();
   });
