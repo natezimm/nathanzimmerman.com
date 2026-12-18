@@ -142,7 +142,7 @@ const Contact = () => {
         <div className="max-w-6xl mx-auto">
           <ScrollReveal className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-bold mb-4 font-heading tracking-tight">
-              Get In <span className="gradient-text">Touch</span>
+              Get in <span className="gradient-text">touch</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               I enjoy meeting new people and chatting about engineering or
@@ -154,10 +154,9 @@ const Contact = () => {
             <ScrollReveal delay={0.1} className="space-y-8">
               <div>
                 <SectionCaption command="./say-hello" className="mb-6" />
-                <h3 className="text-2xl font-semibold mb-6">Let's Connect</h3>
+                <h3 className="text-2xl font-semibold mb-6">Let's connect</h3>
                 <p className="text-muted-foreground mb-8 text-lg leading-relaxed">
-                  Have an idea or just want to say hello? Send a message — I’d
-                  love to hear from you.
+                  Have an idea, or want to say hello? Send me a message.
                 </p>
               </div>
 

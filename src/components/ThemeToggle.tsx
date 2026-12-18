@@ -40,7 +40,7 @@ const ThemeToggle = () => {
         )}
       />
 
-      {/* Glow effect on hover */}
+      {/* Glow on hover */}
       <span
         className={cn(
           'absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300',

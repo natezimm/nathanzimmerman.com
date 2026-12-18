@@ -21,7 +21,7 @@ const Footer = () => {
 
   return (
     <footer className="relative bg-background py-12">
-      {/* Glowing top edge */}
+      {/* Glow along the top edge */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-500/60 dark:via-sky-400/60 to-transparent"

@@ -44,7 +44,9 @@ describe('Projects section', () => {
       ).toHaveAttribute('href', `/projects/${slug}/`);
     }
 
-    expect(screen.getAllByText('Live Demo')).toHaveLength(4);
+    expect(screen.getAllByRole('link', { name: / live demo$/ })).toHaveLength(
+      4
+    );
     expect(screen.getByText('4 projects · all live')).toBeInTheDocument();
   });
 
