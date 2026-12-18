@@ -141,12 +141,12 @@ export const projectEntries: ProjectEntry[] = [
     title: 'Know Ball',
     tagline: 'Daily sports trivia, fed by every NBA player since 1947',
     summary:
-      'Daily sports trivia: a word game, two guess-the-player games and a stats quiz, with a new puzzle every midnight Eastern. Fed by a nightly import of every NBA player since 1947.',
+      'Daily sports trivia: eleven games across the NBA, NFL, MLB and NHL, from a sports word game to guess-the-player puzzles and a stats quiz, with new dailies every midnight Eastern. Fed by a nightly import of every NBA player since 1947.',
     problem:
       'Daily puzzle games live or die on fairness and trust: the answer cannot leak, a flaky connection cannot cost a guess, and tomorrow’s puzzle has to exist even when a data source has a bad night. Know Ball is built around those three promises.',
     kind: 'Playable',
     stack: [
-      'ASP.NET Core 10',
+      'ASP.NET Core 11',
       'EF Core',
       'PostgreSQL',
       'Angular 22',
@@ -154,8 +154,9 @@ export const projectEntries: ProjectEntry[] = [
       'Docker',
     ],
     features: [
-      'Spordle: a sports word in six tries',
-      'Scouting Report and Career Path: guess today’s NBA player',
+      'Letter Jacket: a sports word in six tries, as many rounds as you like',
+      'Scouting Report, Career Path and Back of the Card: guess today’s NBA, NFL or MLB player',
+      'Team Photo, Pass It On, Trophy Room, Wrong Locker, Draft Class and Born and Raised: rosters, teammates, awards, drafts and birthplaces',
       'Numbers Don’t Lie: five stats questions across four leagues',
       'Practice rounds, an archive, streaks and a spoiler-free share card',
       'Installable on a phone and built phone-first',
