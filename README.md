@@ -14,7 +14,7 @@ My portfolio at [nathanzimmerman.com](https://nathanzimmerman.com): a React and 
 - **Ask my portfolio**: a question box that answers from the READMEs, architecture notes and decision records of my repositories, with a link to every source. It refuses rather than guesses, and its spend is capped. See [`docs/adr/0001-ask-my-portfolio.md`](docs/adr/0001-ask-my-portfolio.md).
 - **Experience** as a git graph, a contact form through EmailJS, and light and dark themes.
 
-See [`docs/architecture.md`](docs/architecture.md) for runtime boundaries, quality gates, deployment and how the five project repositories are hosted, [`docs/security.md`](docs/security.md) for the threat model and [`docs/adr/`](docs/adr/README.md) for decision records.
+See [`docs/architecture.md`](docs/architecture.md) for runtime boundaries, quality gates, deployment and how the five project repositories are hosted, [`docs/product.md`](docs/product.md) and [`docs/design.md`](docs/design.md) for the principles behind the site, [`docs/security.md`](docs/security.md) for the threat model and [`docs/adr/`](docs/adr/README.md) for decision records.
 
 ## Quick start
 
@@ -79,7 +79,7 @@ Then run `npm run images:social` to draw its link-preview card. The build adds i
 
 ## Search and link previews
 
-The site is a single-page app, so without help every URL would get the home page's `<head>`, including a canonical link back to `/`. After `vite build`, `scripts/prerender-routes.mjs` copies `dist/index.html` to `dist/projects/<slug>/index.html` with that project's title, description, canonical URL and Open Graph/Twitter tags, and writes `dist/sitemap.xml` from the same project list. Project URLs end in a slash (`/projects/know-ball/`) because nginx's `try_files $uri $uri/ /index.html` serves that directory's `index.html` and redirects the slashless form to it.
+The site is a single-page app, so without help every URL would get the home page's `<head>`, including a canonical link back to `/`. After `vite build`, `scripts/prerender-routes.mjs` copies `dist/index.html` to `dist/projects/<slug>/index.html` with that project's title, description, canonical URL and Open Graph/Twitter tags, and writes `dist/sitemap.xml` from the same project list. Project URLs end in a slash (`/projects/know-ball/`) because nginx's `try_files $uri $uri/ =404` serves that directory's `index.html` and redirects the slashless form to it.
 
 The preview pictures are drawn by `npm run images:social` from each project's title, tagline and screenshot. Rerun it when one of those changes and commit the JPEGs.
 
@@ -88,7 +88,7 @@ The preview pictures are drawn by `npm run images:social` from each project's ti
 | Area    | Tools                                                                                    |
 | ------- | ---------------------------------------------------------------------------------------- |
 | App     | React 19, TypeScript 7, Vite, React Router (home and project pages)                      |
-| Styling | Tailwind CSS 4 with `tailwindcss-animate`, Framer Motion, Lucide icons                   |
+| Styling | Tailwind CSS 4, Framer Motion, Lucide icons                                              |
 | UI      | A few shadcn-style primitives on Radix Slot, Sonner toasts                               |
 | Contact | `@emailjs/browser`                                                                       |
 | AI      | Microsoft.Extensions.AI, Claude Haiku 5.5, ONNX Runtime (bge-small), .NET 11 minimal API |
@@ -150,7 +150,7 @@ The VM's nginx sends these. `public/_headers` holds the same policy in Netlify's
 
 ## Deployment
 
-Every push to `main` runs the quality gate in GitHub Actions, then rsyncs `dist/` to the GCP VM, where nginx serves it over HTTPS, and checks that the site answers. nginx falls back to `index.html` so project page URLs load directly. See [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+Every push to `main` runs the quality gate in GitHub Actions, then rsyncs `dist/` to the GCP VM, where nginx serves it over HTTPS, and checks that the site answers. Every page is a prerendered file, so project page URLs load directly, and any other path gets `404.html` with a 404 status. See [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 The Ask my portfolio API ships separately: `ask.yml` builds `ghcr.io/natezimm/nathanzimmerman-ask` with the index baked in and deploys it to its own container on the VM, which nginx serves at `/api/ask`. It starts switched off; `deploy/README.md` has the setup, the kill switch and monitoring.
 

@@ -51,6 +51,15 @@ There is no Anthropic API key. The API signs in with Workload Identity Federatio
 - Make the model fetch a URL, or put script or a link into the page.
 - Spend more than the prepaid credit.
 
+## Not a concern
+
+Knowing these saves hardening that protects nothing:
+
+- **The content is public.** So are the repositories, the résumé PDF, the index, the system prompt and every `VITE_` value. Copying them is fine.
+- **There are no accounts, sessions, cookies or visitor data at rest**, so there is nothing to log in to, take over or export.
+- **A visitor can change anything in their own browser**: the theme, the game's score, the contact form's cooldown. The cooldown is a courtesy: anyone can call EmailJS with the public key, so its own limits are the ones that count.
+- **The federation IDs are not secrets** and need no rotation.
+
 ## Accepted risks
 
 - A restart forgets the day's token count; the prepaid credit is the cap that survives it.

@@ -24,6 +24,15 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
       '@typescript-eslint/no-unused-vars': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          name: 'framer-motion',
+          importNames: ['motion'],
+          message:
+            'Use `m`: `motion` adds about 16 KB to the first load. src/App.tsx picks the features `m` gets.',
+        },
+      ],
     },
   }
 );

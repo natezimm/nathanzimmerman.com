@@ -1,6 +1,6 @@
 import { careerOriginItems, experienceItems } from '@/data/portfolioData';
 import { Calendar, Building2 } from 'lucide-react';
-import { MotionConfig, motion } from 'framer-motion';
+import { MotionConfig, m } from 'framer-motion';
 import { SpotlightGroup } from '@/components/ui/spotlight-group';
 import { SectionCaption } from '@/components/shared/SectionCaption';
 import { ScrollReveal } from '@/components/ScrollReveal';
@@ -57,7 +57,7 @@ const Experience = () => {
                         className="relative group"
                       >
                         {/* Lane segment */}
-                        <motion.span
+                        <m.span
                           aria-hidden="true"
                           data-testid="career-lane"
                           className={`absolute left-[calc(var(--lane)_-_1px)] w-0.5 origin-top bg-gradient-to-b from-sky-400 to-cyan-400 ${
@@ -70,7 +70,7 @@ const Experience = () => {
                         />
 
                         {/* Commit node */}
-                        <motion.span
+                        <m.span
                           aria-hidden="true"
                           className="absolute z-10 top-[42px] left-[var(--lane)] h-0 w-0"
                           initial={{ scale: 0 }}
@@ -89,7 +89,7 @@ const Experience = () => {
                           ) : (
                             <span className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background border-[3px] border-brand shadow-[0_0_12px_rgba(56,189,248,0.6)] transition-transform duration-300 group-hover:scale-125" />
                           )}
-                        </motion.span>
+                        </m.span>
 
                         <ScrollReveal className="pl-9 md:pl-20" delay={0.1}>
                           {/* Experience card */}
@@ -181,7 +181,7 @@ const Experience = () => {
                       <stop offset="1" stopColor="#a78bfa" />
                     </linearGradient>
                   </defs>
-                  <motion.path
+                  <m.path
                     d="M1 0 C 1 36, 39 28, 39 64"
                     stroke="url(#career-branch-stroke)"
                     strokeWidth="2"
@@ -201,7 +201,7 @@ const Experience = () => {
                 </span>
 
                 {/* Origin lane */}
-                <motion.span
+                <m.span
                   aria-hidden="true"
                   className="absolute top-16 bottom-0 left-[calc(var(--origin)_-_1px)] w-0.5 origin-top bg-gradient-to-b from-violet-400 via-violet-400/70 to-transparent"
                   initial={{ scaleY: 0 }}

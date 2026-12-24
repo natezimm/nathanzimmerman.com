@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { ReactNode } from 'react';
 
@@ -18,7 +18,7 @@ export const ScrollReveal = ({
   if (reduceMotion) return <div className={className}>{children}</div>;
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-80px' }}
@@ -26,6 +26,6 @@ export const ScrollReveal = ({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 };

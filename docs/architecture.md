@@ -16,7 +16,7 @@ flowchart LR
   Sections --> Content["Portfolio content<br/>src/data/portfolioData.ts"]
   ProjectPages --> Content
   Content --> Media["Screenshots, recordings,<br/>diagrams in src/assets"]
-  App --> Theme["ThemeContext<br/>localStorage + system preference"]
+  App --> Theme["ThemeContext<br/>localStorage, dark by default"]
   Sections --> AskSection["Ask section<br/>shown when /api/ask/meta says on"]
   AskSection --> AskApi["/api/ask<br/>.NET 11 container"]
   AskApi --> Index["index.json<br/>in the image"]
@@ -55,7 +55,7 @@ Run `npm run quality` from the repo root. The gate checks Prettier formatting, E
 
 ## Deployment flow
 
-GitHub Actions runs the root quality gate for pull requests and pushes to `main`. Pushes to `main` upload the built `dist/` artifact, download it in the deploy job, sync it to GCP, and verify the production site responds. The server's nginx must fall back to `index.html` for unknown paths so `/projects/<slug>` loads on a direct visit.
+GitHub Actions runs the root quality gate for pull requests and pushes to `main`. Pushes to `main` upload the built `dist/` artifact, download it in the deploy job, sync it to GCP, and verify the production site responds. Every page is a prerendered file, so a direct visit to `/projects/<slug>/` needs no fallback, and nginx answers any other path with `404.html` and a 404 status (`deploy/nginx-site.conf`).
 
 ## Workspace connectivity
 
