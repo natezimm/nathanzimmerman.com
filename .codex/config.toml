@@ -1,0 +1,3 @@
+# Codex project settings, read once this project is trusted.
+# An empty string turns off the "Co-authored-by: Codex" commit trailer.
+commit_attribution = ""
