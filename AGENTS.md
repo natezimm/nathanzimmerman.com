@@ -15,13 +15,16 @@
 1. Write a test that fails on the current code, run it, and show the failure. For docs-only work, done_when is the check that covers the files (`npx prettier --check <files>` and `python3 scripts/check_agent_rules.py`).
 2. Make the change.
 3. Run the full suite: `npm run quality` (formatting, lint, typecheck, coverage and Playwright), plus `dotnet test api/PortfolioAsk.slnx` when the change touches `api/`.
-4. Report every check you ran and its result. For anything still failing, give the expected result, the actual result and the output, and name any check you did not run.
+4. Run `/code-review` on the diff and fix or answer its findings before marking the pull request ready.
+5. Report every check you ran and its result. For anything still failing, give the expected result, the actual result and the output, and name any check you did not run.
 
 Stop after three attempts at the same failure, or as soon as an attempt gives the same result as the one before, and report what you tried instead of trying again. Never edit, skip or loosen the test that grades a fix to make it pass; if that test is wrong, stop and say why. "Should pass now" is not done: done_when passing in this session is.
 
 **Where things live**
 
 - Commands: [Commands](#commands) below.
+- Principles: [docs/product.md](docs/product.md) (who the site is for, what it will not do) and [docs/design.md](docs/design.md) (look, motion, tokens). Read them before changing content or a screen.
+- Checking a change in a browser: the `verify` skill, [.claude/skills/verify/SKILL.md](.claude/skills/verify/SKILL.md).
 - Design: [docs/architecture.md](docs/architecture.md) (diagrams; some parts are stale, so trust the code), [docs/adr/](docs/adr/) (why) and [docs/security.md](docs/security.md) (threat model for Ask my portfolio).
 - Code: [Where to work](#where-to-work) below maps `src/`; [Ask my portfolio](#ask-my-portfolio-api) covers `api/`; `infra/` is Terraform.
 - Tests: colocated `src/**/*.test.ts(x)` (Vitest), `e2e/` (Playwright), `api/tests/` (xUnit).
@@ -33,6 +36,8 @@ Stop after three attempts at the same failure, or as soon as an attempt gives th
 - Docs never name a server: no IP addresses (examples use 192.0.2.0/24, 198.51.100.0/24 or 203.0.113.0/24), home folder paths, SSH user names or private instance names. `scripts/check_agent_rules.py`, run by `agent-rules.yml`, checks every tracked Markdown file, and every tracked file for the terms in the `AGENT_RULES_FORBIDDEN` repository variable. Run it before pushing.
 - `.claude/settings.json` keeps Claude Code from reading `.env` files.
 - The homepage renders without hydration errors: `e2e/portfolio.spec.ts`.
+- The homepage's first load stays inside its budget: `e2e/load-budget.spec.ts`.
+- Animated components use Framer Motion's `m`, never `motion`, so the page loads only the features `src/App.tsx` picks: `no-restricted-imports` in `eslint.config.js`.
 - `api/corpus.json` stays an allowlist of named files: `api/tests/PortfolioAsk.Tests/CorpusLoaderTests.cs`.
 
 **`PROGRESS.md`** (git-ignored) carries long work between sessions: the contract, what is done, decisions, dead ends and the next step. Read it first if it exists, and delete it once the work merges.
